@@ -1,0 +1,173 @@
+/* ============================================
+   Case-study chapters — act heading, prose, figures
+   Same language as the other figures: hairlines, mono captions, display heads.
+   ============================================ */
+
+.chapter {
+  padding: 6rem 0 2rem;
+  border-top: 1px solid var(--char);
+}
+
+.chapter__header {
+  max-width: 780px;
+  margin: 0 auto 4rem;
+  text-align: center;
+}
+
+.chapter__header .eyebrow {
+  display: block;
+  margin-bottom: 1rem;
+}
+
+.chapter__title {
+  font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+  font-style: italic;
+  font-weight: 300;
+  color: var(--light);
+  letter-spacing: -0.01em;
+}
+
+.chapter__lede {
+  margin-top: 1.5rem;
+  font-size: 1.05rem;
+  line-height: 1.75;
+  color: var(--pale);
+}
+
+/* ---------- Prose ---------- */
+
+.chapter__text {
+  max-width: 720px;
+  margin: 0 auto 4rem;
+}
+
+.chapter__heading {
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: var(--light);
+  margin-bottom: 1rem;
+  letter-spacing: -0.01em;
+}
+
+.chapter__para {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--pale);
+}
+
+.chapter__para + .chapter__para {
+  margin-top: 1rem;
+}
+
+.chapter__points {
+  margin-top: 1.5rem;
+}
+
+.chapter__point {
+  display: grid;
+  grid-template-columns: 9rem 1fr;
+  gap: 1.25rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--char);
+}
+
+.chapter__point dt {
+  color: var(--ember);
+  font-size: 0.68rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  padding-top: 0.2rem;
+}
+
+.chapter__point dd {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--pale);
+}
+
+/* ---------- Figures ---------- */
+
+.chapter__figure {
+  max-width: 1100px;
+  margin: 0 auto 4rem;
+}
+
+.chapter__still {
+  border: 1px solid var(--char);
+  background: var(--void);
+}
+
+.chapter__still img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.chapter__caption {
+  margin-top: 0.9rem;
+  color: var(--bone);
+  font-size: 0.65rem;
+  line-height: 1.7;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+.chapter__row {
+  display: grid;
+  gap: 1.25rem;
+}
+
+.chapter__row--2 { grid-template-columns: repeat(2, 1fr); }
+.chapter__row--3 { grid-template-columns: repeat(3, 1fr); }
+.chapter__row--5 { grid-template-columns: repeat(5, 1fr); gap: 0.75rem; }
+
+/* A row of separately numbered figures sits in the figure column itself */
+.chapter__row--figures {
+  max-width: 1100px;
+  margin: 0 auto 4rem;
+}
+
+.chapter__row--figures .chapter__caption {
+  letter-spacing: 0.14em;
+}
+
+.chapter__cell {
+  min-width: 0;
+}
+
+.chapter__tag {
+  display: block;
+  margin-top: 0.6rem;
+  color: var(--bone);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  text-align: center;
+}
+
+/* The embedded web planet editor brings its own top rule; inside a chapter it
+   follows straight on from the prose above. */
+.chapter .pg-section {
+  border-top: 0;
+  padding-top: 0;
+}
+
+@media (max-width: 768px) {
+  .chapter {
+    padding-top: 4rem;
+  }
+
+  .chapter__row--2,
+  .chapter__row--3 {
+    grid-template-columns: 1fr;
+  }
+
+  .chapter__row--5 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .chapter__point {
+    grid-template-columns: 1fr;
+    gap: 0.4rem;
+  }
+}

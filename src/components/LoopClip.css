@@ -1,0 +1,55 @@
+/* ============================================
+   Looping silent clip — framed like VideoPlayer, no controls bar
+   ============================================ */
+.loop-clip {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: var(--void);
+  border: 1px solid var(--char);
+  overflow: hidden;
+}
+
+.loop-clip video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.loop-clip__toggle {
+  position: absolute;
+  right: 0.6rem;
+  bottom: 0.6rem;
+  width: 1.9rem;
+  height: 1.9rem;
+  display: grid;
+  place-items: center;
+  background: var(--night);
+  border: 1px solid var(--ash);
+  color: var(--pale);
+  opacity: 0;
+  cursor: pointer;
+  transition: opacity 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+
+/* Out of the way until the viewer reaches for it; always there for keyboards
+   and touch, and whenever the clip is stopped. */
+.loop-clip:hover .loop-clip__toggle,
+.loop-clip__toggle:focus-visible,
+.loop-clip__toggle[aria-pressed='true'] {
+  opacity: 1;
+}
+
+@media (hover: none) {
+  .loop-clip__toggle {
+    opacity: 0.85;
+  }
+}
+
+.loop-clip__toggle:hover {
+  color: var(--ember-bright);
+  border-color: var(--ember);
+}

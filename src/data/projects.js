@@ -3,6 +3,28 @@
 // Edit this to add/change projects across all pages
 // ============================================
 
+// USim media lives in public/usim/: video/<name>.mp4 + <name>-poster.jpg,
+// img/<name>-1920.webp, -960.webp and a -960.jpg fallback (all 1920 × 1080).
+const usimClip = (name, caption, label) => ({
+  type: 'clip',
+  src: `/usim/video/${name}.mp4`,
+  poster: `/usim/video/${name}-poster.jpg`,
+  width: 1920,
+  height: 1080,
+  caption,
+  label,
+})
+const usimStill = (name, caption, alt, tag) => ({
+  type: 'still',
+  webp: `/usim/img/${name}-1920.webp 1920w, /usim/img/${name}-960.webp 960w`,
+  src: `/usim/img/${name}-960.jpg`,
+  width: 1920,
+  height: 1080,
+  caption,
+  alt,
+  tag,
+})
+
 export const featuredProjects = [
   {
     id: 'runic-vanguard',
@@ -166,43 +188,320 @@ export const featuredProjects = [
     media: [],
   },
   {
-    id: 'planet-generator',
+    id: 'usim',
+    // The page used to live at /work/planet-generator; keep old links working.
+    aliases: ['planet-generator'],
     number: '03',
-    title: 'Planet Generator',
-    subtitle: 'Procedural Worlds / Percentage-Driven Terrain',
+    title: 'USim',
+    subtitle: 'Galaxy Civilization Sandbox / Stone Age to Stargates',
     year: '2026',
-    role: 'Designer & Developer',
-    tagline: 'Every slider is a share of the world, not a magic number.',
-    // Rendered from the web build itself (seed 1337, default sliders).
-    poster: '/planet-generator-poster-fallback.jpg',
-    posterWebp:
-      '/planet-generator-poster-1200.webp 1200w, /planet-generator-poster-2000.webp 2000w',
-    posterWidth: 2000,
-    posterHeight: 894,
-    showPlanetGenerator: true,
+    engine: 'Unreal Engine 5.8.4 · C++ & Blueprint',
+    role: 'Designer & Director',
+    tagline: 'Worlds that live on their own.',
+    poster: '/usim/img/hero-960.jpg',
+    posterWebp: '/usim/img/hero-960.webp 960w, /usim/img/hero-1920.webp 1920w',
+    posterWidth: 1920,
+    posterHeight: 1080,
+    posterAlt:
+      'The horizon of a terran planet under a glowing Dyson sphere, with a lava world, ships and clouds above the mountains',
+    trailer: {
+      src: '/usim/video/trailer.mp4',
+      poster: '/usim/video/trailer-poster.jpg',
+      width: 1920,
+      height: 1080,
+    },
     logline:
-      'A procedural planet built from layered gradient noise — continents, ridged mountain ranges, rolling hills, inland lakes and a dozen biomes sorted by temperature and moisture. It runs live in the browser below: drag any slider and the world is rebuilt from the same seed, then export the result as a mesh.',
+      'A god game on the scale of a galaxy. You shape the planets, seed the life, then step back: civilizations climb through seven ages, split into nations that trade, rebel and go to war, reach orbit, unite their star system and open stargates to the systems beyond. You can tilt history with disasters and tools, but you never command a single unit.',
+    chapters: [
+      {
+        id: 'usim-star',
+        act: 'Act I',
+        title: 'A Star Is Born',
+        lede:
+          'The star system is the main screen. Up to eight planets orbit it at once, every one of them simulated, and the star itself can be recoloured and resized. One click rolls a whole new system — always with at least one terran world for life to start on.',
+        blocks: [
+          {
+            type: 'row',
+            items: [
+              usimClip(
+                'galaxy-generation',
+                'From the main menu, one click rolls a random star system',
+                'The USim main menu; choosing Random System generates a star and its planets one after another'
+              ),
+              usimClip(
+                'star-system',
+                'The system view: every planet on its orbit, all of them simulated',
+                'Top-down view of a star system with planets moving along their orbits'
+              ),
+            ],
+          },
+          {
+            type: 'text',
+            heading: 'Five kinds of world',
+            body: [
+              'Terran, desert, ice, lava and gas giant — each with its own sliders, switches and terrain shader. The ground has real relief rather than a painted map, the clouds are modelled, every kind brings its own moons, and lava worlds have volcanoes that erupt. Gas giants cannot be lived on: nations only reach them later, to build fuel outposts.',
+              'The whole game is drawn in flat-shaded, hard-edged low poly, so a planet reads as a map from orbit and as a landscape up close.',
+            ],
+          },
+          usimClip(
+            'planet-editor',
+            'The in-game planet editor: every slider reshapes the terrain live',
+            'The USim planet editor with its slider panel; dragging the sliders reshapes a terran planet’s oceans and mountains in real time'
+          ),
+          { type: 'embed', name: 'planetEditor' },
+        ],
+      },
+      {
+        id: 'usim-life',
+        act: 'Act II',
+        title: 'Life Finds Its Way',
+        lede:
+          'Humans are one of four kinds of life. The other three are not reskins: each one eats something different, grows in its own way and plays by its own rules.',
+        blocks: [
+          usimClip(
+            'species-origins',
+            'Four origins: a hive brood, a crystal seed, a machine network and a Stone Age camp',
+            'The first moments of each species, with a title card for each: Hive Brood, Crystal Seed, Machine Network and Humans'
+          ),
+          {
+            type: 'text',
+            points: [
+              {
+                label: 'Hive',
+                detail:
+                  'Carbon-based. It strips forests for food and overwhelms its enemies with sheer numbers of bugs. Destroy its mother nest and it falls into chaos — but it never makes peace with anyone.',
+              },
+              {
+                label: 'Crystals',
+                detail:
+                  'Silicon-based. It feeds on ore veins, consumes the towns it captures, and crosses oceans by walking along the sea floor.',
+              },
+              {
+                label: 'Machines',
+                detail:
+                  'A network that grows on metal and power, rewriting itself from Mk I to Mk IV. And a human nation that reaches the Future Age can face a machine uprising of its own.',
+              },
+            ],
+          },
+          {
+            type: 'row',
+            items: [
+              usimStill(
+                'species-hive-nest',
+                'The hive’s mother nest and its brood chambers',
+                'A hive mother nest glowing orange inside a purple creep that spreads over a red desert'
+              ),
+              usimStill(
+                'species-crystals',
+                'A crystal colony on an ice world, under its aurora',
+                'Blue crystal spires growing from a frozen purple plain, with an aurora on the horizon'
+              ),
+              usimStill(
+                'species-machine-core',
+                'A machine core laying its grid across the land',
+                'A machine core on a coastline, with a grid of glowing blue lines spreading over the terrain around it'
+              ),
+            ],
+          },
+        ],
+      },
+      {
+        id: 'usim-civ',
+        act: 'Act III',
+        title: 'Civilizations Rise',
+        lede:
+          'Humans climb through seven ages — Stone, Bronze, Iron, Medieval, Industrial, Modern and Future. Each age changes the buildings, the armies, the weapons and even the title of whoever rules: kings give way to presidents and prime ministers.',
+        blocks: [
+          usimClip(
+            'ages-timelapse',
+            'One town seen from above, from Stone Age tents to a glowing Future Age city',
+            'Top-down timelapse of a single town as it grows from tents into houses, a castle, factories, towers and finally a glowing futuristic city'
+          ),
+          {
+            type: 'row',
+            caption: 'Five of the seven ages, side by side',
+            items: [
+              usimStill('town-stone', null, 'A Stone Age camp of hide tents around a fire', 'Stone'),
+              usimStill('town-medieval', null, 'A medieval town of houses around a walled castle', 'Medieval'),
+              usimStill('town-industrial', null, 'An industrial town of terraced brick houses and factories', 'Industrial'),
+              usimStill('town-modern', null, 'A modern city of tower blocks', 'Modern'),
+              usimStill('town-future', null, 'A Future Age city of glowing domes arranged in a ring', 'Future'),
+            ],
+          },
+          {
+            type: 'text',
+            heading: 'Nations, not crowds',
+            body: [
+              'Each little figure stands for a group of people. Towns work the land for five resources — food, wood, stone, metal and gold. Mines run dry and new veins surface elsewhere, so what is worth owning keeps moving. Terrain shapes all of it: a barren planet develops slowly.',
+              'Humanity splits into nations with borders of their own and rulers with temperaments of their own, who negotiate, ally, trade, rebel and go to war. From the Modern Age, the nations of a planet can join a United Nations–style planetary union.',
+            ],
+          },
+          usimClip(
+            'ui-planet',
+            'The full interface: nations and their rulers, the world news feed and the toolbar',
+            'A terran planet in the game’s full interface, with the list of nations and their rulers on the left, the world news feed on the right and the tool bar along the bottom'
+          ),
+          {
+            type: 'text',
+            heading: 'War',
+            body: [
+              'Armies are led by commanders with star ranks who gain experience and can fall in battle. Navies field carriers and submarines; air forces bring fighters, bombers, helicopter gunships and paratroopers. Launch sites put satellites in orbit, nuclear plants power the cities — and nuclear weapons bring deterrence, and nuclear winter when deterrence fails.',
+            ],
+          },
+          {
+            type: 'row',
+            items: [
+              usimClip('war', 'A ground war on a desert world', 'Armies of two nations clashing between craters on a red desert planet'),
+              usimClip('rocket-launch', 'A rocket leaves a modern launch site', 'A rocket lifting off from a launch site beside a modern city'),
+              usimClip('missile-strike', 'A missile strike on a city', 'A missile falling on a city and an explosion rising from it'),
+            ],
+          },
+          {
+            type: 'text',
+            heading: 'Disasters',
+            body: [
+              'Meteors come in three sizes and leave real craters in the terrain; a large one plunges the planet into an impact winter. Volcanoes erupt, seas rise and fall with the ice ages, plague and drought spread. The player can call down any of them — and every planet also produces its own, according to what kind of world it is.',
+            ],
+          },
+          {
+            type: 'row',
+            items: [
+              usimClip('meteor', 'A meteor strike leaves a lasting crater', 'A meteor hitting a continent, throwing up debris and leaving a crater in the ground'),
+              usimClip('sea-rising', 'The sea rises over a terran world’s coasts', 'A terran planet whose oceans rise and spread across the low coastal land'),
+            ],
+          },
+        ],
+      },
+      {
+        id: 'usim-stars',
+        act: 'Act IV',
+        title: 'Into the Stars',
+        lede:
+          'A civilization that reaches orbit builds space stations, sends colony ships to other planets, sets up fuel outposts on gas giants and trades between worlds.',
+        blocks: [
+          usimClip(
+            'space',
+            'Freighters, a Dyson sphere and passing planets around a terran world',
+            'The camera circling a terran planet as freighters fly past, with a Dyson sphere and other planets in the background'
+          ),
+          {
+            type: 'row',
+            items: [
+              usimClip(
+                'gas-giant-fleets',
+                'Fuel outposts and ships around a ringed gas giant',
+                'A purple ringed gas giant with fuel outposts in orbit and ships passing by'
+              ),
+              usimStill(
+                'star-system-ui',
+                'The system panel tracks every planet, ship and war under way',
+                'The star system view with its panel listing each planet’s civilization, the ships under way and the wars and fleets'
+              ),
+            ],
+          },
+          {
+            type: 'text',
+            heading: 'War between worlds',
+            body: [
+              'Four classes of warship fight for orbit: frigates with lasers, cruisers with autocannons, battleships with autocannons and missiles, and carriers that launch their own fighters. Troop ships carry the war down to the surface and land invasions on other planets.',
+            ],
+          },
+          usimClip(
+            'space-battle',
+            'A fleet battle in orbit: a destroyed warship bursts into a low-poly fireball the size of the ship',
+            'Two fleets fighting in orbit around a planet; destroyed warships vanish into blocky low-poly fireballs'
+          ),
+          {
+            type: 'text',
+            heading: 'Type II',
+            body: [
+              'When every nation in the system unites into a federation, it can build a Dyson sphere in stages — a swarm of collectors, then a ring, then the complete shell. Finishing it makes the system a Type II civilization and unlocks terraforming.',
+            ],
+          },
+          {
+            type: 'row',
+            items: [
+              usimClip('dyson', 'The finished shell: a honeycomb wrapped around the star', 'A completed Dyson sphere of hexagonal plates enclosing a star, with ships passing'),
+              usimStill('dyson-ui', 'The moment the system becomes Type II', 'The star system view with the notice that the Dyson sphere is finished and a stargate stands ready'),
+            ],
+          },
+          {
+            type: 'text',
+            heading: 'The cluster',
+            body: [
+              'Stargates link up to seven systems into a cluster. Crossing a gate is instant, and nations colonise, trade and invade across them. The systems nobody is watching keep running in the background, so the cluster has moved on when the player comes back.',
+            ],
+          },
+          {
+            type: 'row',
+            items: [
+              usimClip('stargate', 'A stargate and the ships passing through it', 'A ring-shaped stargate with a glowing blue portal, ships flying past'),
+              usimClip('cluster-map', 'The cluster map: star systems in a nebula, linked by their gates', 'A map of several star systems inside a purple nebula, connected by lines of light'),
+            ],
+          },
+        ],
+      },
+      {
+        id: 'usim-tools',
+        act: 'Around the simulation',
+        title: 'The rest of the toolbox',
+        blocks: [
+          {
+            type: 'text',
+            points: [
+              { label: 'Saves', detail: 'Ten save slots plus autosaves.' },
+              { label: 'Codex', detail: 'An in-game encyclopedia of 107 entries that only fills in with things you have actually seen.' },
+              { label: 'Speed', detail: '1×, 2×, 4× and 8× game speed.' },
+              { label: 'Language', detail: 'English and Chinese interface.' },
+              { label: 'Sound', detail: 'Synthesized sound effects and an ambient space soundtrack.' },
+              { label: 'Photo mode', detail: 'Hides the interface for clean captures — most of the stills on this page were taken with it.' },
+            ],
+          },
+          usimStill(
+            'codex',
+            'The Codex, complete: 107 of 107 entries found',
+            'The Codex window open over a star system, showing its categories and the entry for the battleship with a model and description'
+          ),
+        ],
+      },
+    ],
+    systemsHeading: 'Design decisions.',
     systems: [
       {
-        label: 'Percentage-Driven Thresholds',
+        label: 'Influence, never command',
         detail:
-          'Each noise layer is divided by its own standard deviation, then a probit curve turns a slider percentage into a threshold · "Ocean 60%" covers ~60% of the sphere, and mountains, hills, lakes, forest and desert are shares of the land that remains',
+          'The player shapes planets, seeds life, lays down resources and calls down disasters, but never gives an order. So every system has to make its own stories: rulers with temperaments, nations that ally and betray, commanders who rise and fall.',
       },
       {
-        label: 'Layered Height Function',
+        label: 'Every slider is a share of the world',
         detail:
-          '5-octave fbm continents · ridged multifractal mountains behind their own mask · hills kept off the ranges · lakes carved into high interior land · sea held flat at radius 1',
+          'Planet sliders are percentages of the surface, not noise thresholds: each noise layer is normalised and mapped through a probit curve, so “Ocean 60%” covers about 60% of the sphere. The terrain shaders are mirrored in C++ on a cube-sphere grid, because the simulation needs to know where it can walk, farm and build.',
       },
       {
-        label: 'Biome Classification',
+        label: 'Terrain decides history',
         detail:
-          'Temperature from latitude, altitude and noise · moisture from its own fbm · ten ordered rules, from savanna and grassland through forest, taiga, desert and beach to rock, peaks and polar snow',
+          'Resources come out of the ground and run out; new veins surface elsewhere; barren worlds grow slowly; crystals cross oceans on the sea floor. Where a civilization starts shapes how it grows and what it fights over.',
       },
       {
-        label: 'Real-Time Build',
+        label: 'Four species, four rulebooks',
         detail:
-          'React Three Fiber · relief computed in a Web Worker on a cube-sphere welded before displacement, so seams never crack · biome colour evaluated per pixel by a GLSL twin of the same formula, sharp at any zoom · OBJ export with vertex colours',
+          'Hive, crystals and machines are not reskinned humans: they eat different things, expand differently and end differently. The hive never makes peace, crystals consume what they capture, machines iterate from Mk I to Mk IV.',
       },
+      {
+        label: 'A galaxy that keeps running',
+        detail:
+          'Eight planets to a system and seven systems to a cluster stay alive at once. Systems nobody is watching run on as compact books and are laid back over their last snapshot when the player returns.',
+      },
+    ],
+    roleNote:
+      'I designed and directed USim: the systems and the rules every species, nation and disaster plays by, the flat low-poly art direction, and every decision along the way. The implementation was built together with AI — Claude, working inside Unreal Engine through MCP and in Blender for the models — with every step reviewed and approved by me.',
+    credits: [
+      { label: 'Game design, systems & rules', value: 'Ziye Zhao' },
+      { label: 'Art direction', value: 'Ziye Zhao' },
+      { label: 'Implementation', value: 'C++, Blueprint and materials built with Claude (Anthropic) via Unreal MCP, directed by Ziye Zhao' },
+      { label: '3D models', value: 'Built with Claude in Blender, directed by Ziye Zhao' },
+      { label: 'Sound & music', value: 'Generated with Claude' },
+      { label: 'Engine', value: 'Unreal Engine 5.8.4' },
     ],
     media: [],
   },

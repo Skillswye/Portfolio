@@ -559,6 +559,13 @@
   margin-bottom: 1.5rem;
 }
 
+.project__role-note {
+  max-width: 780px;
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--pale);
+}
+
 .project__credits-list {
   display: grid;
   gap: 0.9rem;

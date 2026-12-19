@@ -1,0 +1,130 @@
+import React from 'react'
+import ResponsiveImage from './ResponsiveImage.jsx'
+import LoopClip from './LoopClip.jsx'
+import PlanetGeneratorSection from './planet/PlanetGeneratorSection.jsx'
+import './ProjectChapters.css'
+
+/**
+ * Long-form case study: a run of chapters, each an act heading followed by
+ * blocks — text, a looping clip, a still, a row of either, or an embedded
+ * interactive figure. All words and paths come from projects.js; this only
+ * lays them out. Figures are numbered in page order (FIG. 01, 02, …).
+ *
+ * Blocks:
+ *   { type: 'text', heading?, body: [paragraph…], points?: [{ label, detail }] }
+ *   { type: 'clip', src, poster, width, height, label, caption }
+ *   { type: 'still', webp, src, width, height, alt, caption }
+ *   { type: 'row', items: [clip | still], caption? }  — with a caption the row is
+ *      one figure and items show a short `tag`; without, each item is numbered
+ *   { type: 'embed', name: 'planetEditor' }
+ */
+
+const EMBEDS = {
+  planetEditor: (fig) => <PlanetGeneratorSection key="planetEditor" fig={fig} />,
+}
+
+function Media({ item, sizes }) {
+  if (item.type === 'clip') {
+    return <LoopClip src={item.src} poster={item.poster} width={item.width} height={item.height} label={item.label} />
+  }
+  return (
+    <div className="chapter__still">
+      <ResponsiveImage webpSrcSet={item.webp} fallbackSrc={item.src} width={item.width} height={item.height} sizes={sizes} alt={item.alt} />
+    </div>
+  )
+}
+
+function Caption({ fig, text }) {
+  return (
+    <figcaption className="chapter__caption mono">
+      FIG. {fig} · {text}
+    </figcaption>
+  )
+}
+
+function TextBlock({ block }) {
+  return (
+    <div className="chapter__text reveal">
+      {block.heading && <h4 className="chapter__heading display">{block.heading}</h4>}
+      {block.body?.map((p, i) => (
+        <p key={i} className="chapter__para">
+          {p}
+        </p>
+      ))}
+      {block.points && (
+        <dl className="chapter__points">
+          {block.points.map((pt) => (
+            <div className="chapter__point" key={pt.label}>
+              <dt className="mono">{pt.label}</dt>
+              <dd>{pt.detail}</dd>
+            </div>
+          ))}
+        </dl>
+      )}
+    </div>
+  )
+}
+
+export default function ProjectChapters({ chapters }) {
+  // Numbered in render order; recomputed from zero on every render.
+  let count = 0
+  const nextFig = () => String(++count).padStart(2, '0')
+
+  return (
+    <div className="chapters">
+      {chapters.map((ch) => (
+        <section key={ch.id} id={ch.id} className="chapter" aria-labelledby={`${ch.id}-title`}>
+          <header className="chapter__header reveal">
+            <span className="eyebrow">{ch.act}</span>
+            <h3 id={`${ch.id}-title`} className="chapter__title display">
+              {ch.title}
+            </h3>
+            {ch.lede && <p className="chapter__lede">{ch.lede}</p>}
+          </header>
+
+          {ch.blocks.map((b, i) => {
+            if (b.type === 'text') return <TextBlock key={i} block={b} />
+            if (b.type === 'embed') return EMBEDS[b.name]?.(nextFig()) ?? null
+            if (b.type === 'row') {
+              const cols = b.items.length
+              const sizes = `(max-width: 768px) 100vw, ${Math.round(1100 / cols)}px`
+              if (b.caption) {
+                const fig = nextFig()
+                return (
+                  <figure key={i} className="chapter__figure reveal">
+                    <div className={`chapter__row chapter__row--${cols}`}>
+                      {b.items.map((it, j) => (
+                        <div key={j} className="chapter__cell">
+                          <Media item={it} sizes={sizes} />
+                          {it.tag && <span className="chapter__tag mono">{it.tag}</span>}
+                        </div>
+                      ))}
+                    </div>
+                    <Caption fig={fig} text={b.caption} />
+                  </figure>
+                )
+              }
+              return (
+                <div key={i} className={`chapter__row chapter__row--${cols} chapter__row--figures reveal`}>
+                  {b.items.map((it, j) => (
+                    <figure key={j} className="chapter__cell">
+                      <Media item={it} sizes={sizes} />
+                      <Caption fig={nextFig()} text={it.caption} />
+                    </figure>
+                  ))}
+                </div>
+              )
+            }
+            // single clip or still, full width
+            return (
+              <figure key={i} className="chapter__figure reveal">
+                <Media item={b} sizes="(max-width: 1100px) 100vw, 1100px" />
+                <Caption fig={nextFig()} text={b.caption} />
+              </figure>
+            )
+          })}
+        </section>
+      ))}
+    </div>
+  )
+}

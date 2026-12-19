@@ -7,6 +7,7 @@ import WaveSpawner from './WaveSpawner.jsx'
 import PetalStateMachine from './PetalStateMachine.jsx'
 import VideoPlayer from './VideoPlayer.jsx'
 import PlanetGeneratorSection from './planet/PlanetGeneratorSection.jsx'
+import ProjectChapters from './ProjectChapters.jsx'
 import './ProjectFeature.css'
 
 export default function ProjectFeature({ project, index }) {
@@ -38,7 +39,7 @@ export default function ProjectFeature({ project, index }) {
                 : '(max-width: 900px) 100vw, 800px'
             }
             eager
-            alt={`${project.title} poster`}
+            alt={project.posterAlt || `${project.title} poster`}
           />
           <div className="project__poster-overlay" />
         </div>
@@ -86,6 +87,8 @@ export default function ProjectFeature({ project, index }) {
           </p>
         </div>
       )}
+
+      {project.chapters && <ProjectChapters chapters={project.chapters} />}
 
       {project.petalStateMachine && <PetalStateMachine figure={project.petalStateMachine} />}
       {project.showSpellAnatomy && <SpellAnatomy />}
@@ -173,7 +176,7 @@ export default function ProjectFeature({ project, index }) {
       <div className="project__systems reveal">
         <h3 className="project__systems-title">
           <span className="eyebrow">Systems &amp; Decisions</span>
-          <span className="project__systems-heading display">What I built.</span>
+          <span className="project__systems-heading display">{project.systemsHeading || 'What I built.'}</span>
         </h3>
         <ul className="project__systems-list">
           {project.systems.map((s, i) => (
@@ -187,6 +190,13 @@ export default function ProjectFeature({ project, index }) {
           ))}
         </ul>
       </div>
+
+      {project.roleNote && (
+        <div className="project__credits reveal">
+          <span className="eyebrow">My Role</span>
+          <p className="project__role-note">{project.roleNote}</p>
+        </div>
+      )}
 
       {project.credits && (
         <div className="project__credits reveal">
