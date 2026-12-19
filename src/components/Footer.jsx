@@ -1,9 +1,12 @@
 import React from 'react'
 import './Footer.css'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 
 export default function Footer() {
+  const { pathname } = useLocation()
   const year = new Date().getFullYear()
+  // The homepage ends at the hero ("Enter the work"); no footer below it.
+  if (pathname === '/') return null
   return (
     <footer className="footer">
       <div className="footer__inner">
