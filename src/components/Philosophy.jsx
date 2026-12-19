@@ -24,8 +24,7 @@ export default function Philosophy() {
               understand by playing.
             </p>
             <p>
-              I work primarily in Unreal Engine 5, write in C++ and Java, and prototype
-              in Twine before any system enters engine.
+              I work primarily in Unreal Engine 5 and write in C++ and Java.
             </p>
           </div>
 

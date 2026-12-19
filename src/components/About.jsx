@@ -20,16 +20,15 @@ export default function About() {
 
           <div className="about__bio">
             <p>
-              Game design student in Savannah, USA. I am building toward a career as a{' '}
+              Game design student. I am building toward a career as a{' '}
               <strong>systems designer</strong> — the discipline of designing not what
               players see, but what they feel through the rules.
             </p>
             <p>
               I am drawn to the spaces beneath mechanics: how a single resource gate can
               become a moral question, how a feedback loop can become a sentence, how an
-              economy can become a world. I work primarily in Unreal Engine 5, write in
-              C++ and Java, and prototype quickly in Twine before any system goes into
-              engine.
+              economy can become a world. I work primarily in Unreal Engine 5 and write
+              in C++ and Java.
             </p>
           </div>
         </div>
