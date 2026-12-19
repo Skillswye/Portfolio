@@ -1,66 +1,69 @@
 import React, { useEffect, useMemo } from 'react'
-import { ShaderMaterial, Color, BackSide, AdditiveBlending } from 'three'
-import { SCENE } from '../palette.js'
+import { ShaderMaterial, Color } from 'three'
+import { noiseGLSL } from '../lib/noise.glsl.js'
+import { ATMOSPHERE } from '../palette.js'
 
+/**
+ * Port of M_Atmosphere: a translucent shell at 1 + Relief·1.3 + 0.13 radii.
+ * f0 is where the view ray grazes the planet's limb; inside it the haze
+ * rises toward the rim (fres/f0)³, outside it fades out to the shell's edge.
+ * The game also brightens the side facing its sun; this scene has no sun
+ * (evenly lit by design), so that factor is held constant.
+ */
 const vertexShader = /* glsl */ `
-varying vec3 vViewNormal;
-varying vec3 vViewPos;
+varying vec3 vWorldNormal;
+varying vec3 vWorldPos;
 void main() {
-  vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  vViewPos = mv.xyz;
-  vViewNormal = normalize(normalMatrix * normal);
-  gl_Position = projectionMatrix * mv;
+  vWorldNormal = normalize(mat3(modelMatrix) * normal);
+  vWorldPos = (modelMatrix * vec4(position, 1.0)).xyz;
+  gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
 }
 `
 
-// Rendered on the back faces of the shell. Seen from outside, a back-face
-// normal's dot with the view ray runs from -k (just past the planet's limb)
-// to 0 (outer edge of the shell), where k = sqrt(1 - (1/R)^2) for shell
-// radius R. Remap that to 1 → 0 so the glow hugs the limb and fades out.
 const fragmentShader = /* glsl */ `
-uniform vec3 uColor;
-uniform float uLimb;
-uniform float uStrength;
-varying vec3 vViewNormal;
-varying vec3 vViewPos;
+${noiseGLSL}
+uniform vec3 uTint;
+uniform float uHue;
+uniform float uRatio;
+varying vec3 vWorldNormal;
+varying vec3 vWorldPos;
 void main() {
-  vec3 viewDir = normalize(-vViewPos);
-  float d = dot(normalize(vViewNormal), viewDir);
-  float t = clamp(-d / uLimb, 0.0, 1.0);
-  float glow = t * t * (3.0 - 2.0 * t);
-  glow *= glow;
-  // Even rim all the way round — the planet has no day / night side.
-  gl_FragColor = vec4(uColor * glow * uStrength, 1.0);
+  vec3 n = normalize(vWorldNormal);
+  float fres = 1.0 - clamp(dot(n, normalize(cameraPosition - vWorldPos)), 0.0, 1.0);
+  float f0 = 1.0 - sqrt(clamp(1.0 - 1.0 / (uRatio * uRatio), 0.0, 1.0));
+  float a = (fres < f0) ? pow(fres / f0, 3.0) * 0.5 : pow(clamp((1.0 - fres) / (1.0 - f0), 0.0, 1.0), 2.2) * 0.85;
+  float s = 0.95; // the game: saturate(dot(n, -Sun) * 0.75 + 0.4)
+  gl_FragColor = vec4(hueShift(uTint, uHue), clamp(a * s * 0.65, 0.0, 1.0));
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
 }
 `
 
-export default function Atmosphere({ relief }) {
+export default function Atmosphere({ kind, relief, hue }) {
   const material = useMemo(
     () =>
       new ShaderMaterial({
         vertexShader,
         fragmentShader,
-        side: BackSide,
-        blending: AdditiveBlending,
         transparent: true,
         depthWrite: false,
         uniforms: {
-          uColor: { value: new Color(SCENE.atmosphere) },
-          uLimb: { value: 0.5 },
-          uStrength: { value: 0.85 },
+          uTint: { value: new Color() },
+          uHue: { value: 0 },
+          uRatio: { value: 1.2 },
         },
       }),
     []
   )
   useEffect(() => () => material.dispose(), [material])
 
-  const radius = 1 + relief * 1.3 + 0.13
-  material.uniforms.uLimb.value = Math.sqrt(1 - 1 / (radius * radius))
+  const ratio = 1 + relief * 1.3 + 0.13
+  material.uniforms.uTint.value.setRGB(...ATMOSPHERE[kind])
+  material.uniforms.uHue.value = kind === 1 ? hue : 0 // gas giants: Hue tints the air too
+  material.uniforms.uRatio.value = ratio
 
   return (
-    <mesh scale={radius} material={material} renderOrder={2}>
+    <mesh scale={ratio} material={material} renderOrder={2}>
       <sphereGeometry args={[1, 96, 64]} />
     </mesh>
   )

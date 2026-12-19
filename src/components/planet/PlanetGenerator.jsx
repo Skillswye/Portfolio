@@ -1,19 +1,22 @@
 import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Canvas, useThree } from '@react-three/fiber'
+import { Canvas, useFrame, useThree } from '@react-three/fiber'
 import { OrbitControls } from '@react-three/drei'
 import ControlPanel from './ControlPanel.jsx'
 import Planet from './scene/Planet.jsx'
 import Clouds from './scene/Clouds.jsx'
 import Atmosphere from './scene/Atmosphere.jsx'
-import { Moon, Satellite } from './scene/Orbiters.jsx'
+import Rings from './scene/Rings.jsx'
+import Aurora from './scene/Aurora.jsx'
+import { Moons, Satellite } from './scene/Orbiters.jsx'
 import { Starfield, Lights } from './scene/Sky.jsx'
-import { usePlanetGeometry } from './lib/usePlanetGeometry.js'
+import { useExport } from './lib/useExport.js'
 import {
   defaultParams,
+  shaderParams,
   randomSeed,
-  REBUILD_KEYS,
-  PASSES_DESKTOP,
-  PASSES_MOBILE,
+  KIND_BY_ID,
+  SEGMENTS_DESKTOP,
+  SEGMENTS_MOBILE,
   EXPORT_SEGMENTS,
 } from './params.js'
 import { SCENE } from './palette.js'
@@ -25,6 +28,13 @@ const prefersReducedMotion = () =>
 // Must match .pg-panel width and the 720px breakpoint in PlanetGenerator.css.
 const PANEL_WIDTH = 300
 const NARROW_QUERY = '(max-width: 720px)'
+// The surface shader evaluates the whole terrain per pixel; there is no point
+// running it 319 times a second. Frames are requested at ~60–72 fps.
+const FRAME_INTERVAL_MS = 1000 / 72
+// North pole leans toward the viewer, so rings and the aurora read.
+const AXIAL_TILT = 0.38
+// Gas giant rings reach 2.35 radii: draw the giant smaller so they fit the frame.
+const GAS_FRAMING = 0.72
 
 const isLowPower = () =>
   typeof window !== 'undefined' &&
@@ -34,8 +44,7 @@ const isLowPower = () =>
  * Framing that doesn't touch the orbit pivot:
  * - shift the projection centre right so the planet sits in the space the
  *   overlay panel leaves free;
- * - on portrait stages, widen the view so the planet fits horizontally
- *   (the camera's fov is vertical).
+ * - on portrait stages, widen the view so the planet fits horizontally.
  */
 function CameraRig({ shiftPx }) {
   const camera = useThree((s) => s.camera)
@@ -50,7 +59,7 @@ function CameraRig({ shiftPx }) {
   return null
 }
 
-/** In demand mode, redraw once whenever anything that affects the image changes. */
+/** Redraw once whenever anything that affects the image changes. */
 function Invalidate({ deps }) {
   const invalidate = useThree((s) => s.invalidate)
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -58,29 +67,59 @@ function Invalidate({ deps }) {
   return null
 }
 
-function Scene({ params, geometry, zoomEnabled }) {
-  const { size, spin, animate, relief, seed } = params
+/** While things move, request frames at a capped rate (see FRAME_INTERVAL_MS). */
+function Ticker({ active }) {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    if (!active) return
+    let raf = 0
+    let last = 0
+    const loop = (t) => {
+      raf = requestAnimationFrame(loop)
+      if (t - last >= FRAME_INTERVAL_MS - 0.5) {
+        last = t
+        invalidate()
+      }
+    }
+    raf = requestAnimationFrame(loop)
+    return () => cancelAnimationFrame(raf)
+  }, [active, invalidate])
+  return null
+}
+
+/** Shader time (lava glow, gas flow, aurora) only advances while Motion is on. */
+function Clock({ time, animate }) {
+  useFrame((_, dt) => {
+    if (animate) time.current += Math.min(dt, 0.1)
+  })
+  return null
+}
+
+function Scene({ params, sp, segments, zoomEnabled, time }) {
+  const { size, spin, animate, seed } = params
+  const kind = KIND_BY_ID[params.kind]
+  const sw = params.switches[kind.id]
+  const isGas = kind.id === 'gas'
   return (
     <>
       <color attach="background" args={[SCENE.background]} />
       <Lights />
+      <Clock time={time} animate={animate} />
       {params.showStars && <Starfield />}
 
-      {/* Size scales the whole system: surface, clouds, air and orbits. */}
-      <group scale={size}>
-        <Planet geometry={geometry} spin={spin} animate={animate} />
-        {params.showClouds && (
-          <Clouds
-            seed={seed}
-            coverage={params.clouds}
-            relief={relief}
-            spin={spin}
-            animate={animate}
-          />
-        )}
-        {params.showAtmosphere && <Atmosphere relief={relief} />}
-        {params.showMoon && <Moon seed={seed} animate={animate} />}
-        {params.showSatellite && <Satellite animate={animate} />}
+      {/* Size scales the whole system: surface, air, rings and orbits. */}
+      <group scale={size * (isGas ? GAS_FRAMING : 1)}>
+        <group rotation={[AXIAL_TILT, 0, 0]}>
+          <Planet sp={sp} segments={segments} spin={spin} animate={animate} time={time} />
+          {sw.clouds && (
+            <Clouds seed={seed} kind={kind.index} coverage={sp.clouds} relief={sp.relief} spin={spin} animate={animate} />
+          )}
+          {sw.atmosphere && <Atmosphere kind={kind.index} relief={sp.relief} hue={sp.hue} />}
+          {isGas && sw.rings && <Rings seed={seed} hue={sp.hue} />}
+          {kind.id === 'ice' && sw.aurora && <Aurora time={time} />}
+        </group>
+        {sw.moon && <Moons styles={kind.moons} base={isGas ? 2.9 : 2.4} animate={animate} />}
+        {params.showSatellite && <Satellite radius={isGas ? 1.25 : 1.4} animate={animate} />}
       </group>
 
       <OrbitControls
@@ -92,22 +131,22 @@ function Scene({ params, geometry, zoomEnabled }) {
         rotateSpeed={0.6}
         zoomSpeed={0.7}
         minDistance={1.45 * size + 0.35}
-        maxDistance={10}
+        maxDistance={12}
       />
     </>
   )
 }
 
 /**
- * Interactive port of the UE5 planet generator.
- * Heights and colours are computed on the CPU (in a worker) and written into
- * the vertices, so what you see is exactly what the OBJ export contains.
+ * The USim planet editor, ported to the browser: the game's five planet kinds,
+ * its knobs, and its terrain shaders (see lib/surface.glsl.js).
  * Loaded lazily from ProjectFeature — three.js never ships with other pages.
  */
 export default function PlanetGenerator() {
   const rootRef = useRef(null)
+  const time = useRef(0)
   const [params, setParams] = useState(() => defaultParams(prefersReducedMotion()))
-  const [passes] = useState(() => (isLowPower() ? PASSES_MOBILE : PASSES_DESKTOP))
+  const [segments] = useState(() => (isLowPower() ? SEGMENTS_MOBILE : SEGMENTS_DESKTOP))
   const [panelOpen, setPanelOpen] = useState(() => !isLowPower())
   const [visible, setVisible] = useState(false)
   const [engaged, setEngaged] = useState(false)
@@ -116,6 +155,7 @@ export default function PlanetGenerator() {
   // Below 720px the panel stacks under the canvas instead of overlaying it.
   const [narrow, setNarrow] = useState(() => window.matchMedia(NARROW_QUERY).matches)
   const [coarse] = useState(() => window.matchMedia('(pointer: coarse)').matches)
+  const buildForExport = useExport()
 
   useEffect(() => {
     const mq = window.matchMedia(NARROW_QUERY)
@@ -124,22 +164,11 @@ export default function PlanetGenerator() {
     return () => mq.removeEventListener('change', update)
   }, [])
 
-  // Only the mesh-affecting values go to the worker.
-  const buildParams = useMemo(() => {
-    const p = { seed: params.seed }
-    for (const k of REBUILD_KEYS) p[k] = params[k]
-    return p
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [params.seed, ...REBUILD_KEYS.map((k) => params[k])])
-  const { geometry, ms, refining, buildForExport } = usePlanetGeometry(buildParams, passes)
-
   // Stop rendering entirely while scrolled off-screen.
   useEffect(() => {
     const el = rootRef.current
     if (!el) return
-    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
-      rootMargin: '100px',
-    })
+    const io = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), { rootMargin: '100px' })
     io.observe(el)
     return () => io.disconnect()
   }, [])
@@ -150,60 +179,67 @@ export default function PlanetGenerator() {
     return () => document.removeEventListener('fullscreenchange', onFs)
   }, [])
 
-  const onChange = useCallback((key, value) => setParams((p) => ({ ...p, [key]: value })), [])
+  const sp = useMemo(() => shaderParams(params), [params])
+
+  const onKind = useCallback((kind) => setParams((p) => ({ ...p, kind })), [])
+  const onKnob = useCallback(
+    (key, value) => setParams((p) => ({ ...p, knobs: { ...p.knobs, [p.kind]: { ...p.knobs[p.kind], [key]: value } } })),
+    []
+  )
+  const onSwitch = useCallback(
+    (key, value) =>
+      setParams((p) => ({ ...p, switches: { ...p.switches, [p.kind]: { ...p.switches[p.kind], [key]: value } } })),
+    []
+  )
+  const onCommon = useCallback((key, value) => setParams((p) => ({ ...p, [key]: value })), [])
   const onRandomize = useCallback(() => setParams((p) => ({ ...p, seed: randomSeed() })), [])
 
+  const canExport = params.kind !== 'gas'
   const onExport = useCallback(async () => {
-    if (!geometry) return
+    if (!canExport) return
     setExporting(true)
     try {
       const [{ exportPlanetOBJ }, mesh] = await Promise.all([
         import('./lib/exportPlanet.js'),
-        buildForExport(buildParams, EXPORT_SEGMENTS),
+        buildForExport(sp, EXPORT_SEGMENTS),
       ])
-      exportPlanetOBJ(mesh, params.seed)
+      exportPlanetOBJ(mesh, `${params.kind}-${params.seed}`)
       mesh.dispose()
     } finally {
       setExporting(false)
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [geometry, buildParams, params.seed])
+  }, [canExport, buildForExport, sp, params.kind, params.seed])
 
   const toggleFullscreen = () => {
     if (document.fullscreenElement) document.exitFullscreen()
     else rootRef.current?.requestFullscreen?.()
   }
 
-  const frameloop = !visible ? 'never' : params.animate ? 'always' : 'demand'
   // Wheel-zoom only after the visitor clicks into the canvas, so scrolling the
   // case study past the planet never gets hijacked. Always on in fullscreen,
   // and always on for touch (pinch can't hijack page scroll).
   const zoomEnabled = engaged || fullscreen || coarse
+  const kindTitle = KIND_BY_ID[params.kind].title
 
   return (
     <div ref={rootRef} className={`pg ${fullscreen ? 'pg--fullscreen' : ''}`}>
-      <div
-        className="pg__stage"
-        onPointerDown={() => setEngaged(true)}
-        onPointerLeave={() => setEngaged(false)}
-      >
+      <div className="pg__stage" onPointerDown={() => setEngaged(true)} onPointerLeave={() => setEngaged(false)}>
         <Canvas
           className="pg__canvas"
-          frameloop={frameloop}
+          frameloop={visible ? 'demand' : 'never'}
           // Per-pixel terrain is fragment-heavy: phones cap at 1.5× density.
           dpr={[1, coarse ? 1.5 : 2]}
           flat
-          camera={{ position: [0, 0.4, 4.6], fov: 38, near: 0.05, far: 300 }}
+          camera={{ position: [0, 0.4, 4.9], fov: 38, near: 0.05, far: 300 }}
           gl={{ antialias: true, powerPreference: 'high-performance' }}
           role="img"
-          aria-label="Procedurally generated planet. Drag to rotate; click, then scroll to zoom."
+          aria-label={`Procedurally generated ${kindTitle.toLowerCase()}. Drag to rotate; click, then scroll to zoom.`}
         >
-          <Scene params={params} geometry={geometry} zoomEnabled={zoomEnabled} />
+          <Scene params={params} sp={sp} segments={segments} zoomEnabled={zoomEnabled} time={time} />
           <CameraRig shiftPx={panelOpen && !narrow ? PANEL_WIDTH / 2 : 0} />
-          <Invalidate deps={[params, geometry, zoomEnabled, panelOpen, narrow]} />
+          <Invalidate deps={[params, sp, zoomEnabled, panelOpen, narrow]} />
+          <Ticker active={visible && params.animate} />
         </Canvas>
-
-        {!geometry && <p className="pg__status mono">Generating…</p>}
 
         <p className="pg__hint mono" aria-hidden="true">
           Drag · Rotate <span className="pg__hint-sep">/</span>
@@ -228,12 +264,14 @@ export default function PlanetGenerator() {
 
       <ControlPanel
         params={params}
-        onChange={onChange}
+        onKind={onKind}
+        onKnob={onKnob}
+        onSwitch={onSwitch}
+        onCommon={onCommon}
         onRandomize={onRandomize}
         onExport={onExport}
         exporting={exporting}
-        canExport={!!geometry}
-        stats={geometry ? { verts: geometry.getAttribute('position').count, ms, refining } : null}
+        canExport={canExport}
         open={panelOpen}
         onToggleOpen={() => setPanelOpen((o) => !o)}
       />

@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react'
-import { useParams, Link, useNavigate } from 'react-router-dom'
+import { useParams, Link, useNavigate, Navigate } from 'react-router-dom'
 import { featuredProjects } from '../data/projects.js'
 import ProjectFeature from './ProjectFeature.jsx'
 import './ProjectDetail.css'
@@ -11,6 +11,8 @@ export default function ProjectDetail() {
   // Find the project by URL id
   const projectIndex = featuredProjects.findIndex((p) => p.id === projectId)
   const project = featuredProjects[projectIndex]
+  // A renamed project keeps its old URL as an alias (projects.js `aliases`).
+  const renamed = project ? null : featuredProjects.find((p) => p.aliases?.includes(projectId))
 
   // Scroll to top when project changes
   useEffect(() => {
@@ -30,6 +32,8 @@ export default function ProjectDetail() {
     document.querySelectorAll('.reveal').forEach((el) => observer.observe(el))
     return () => observer.disconnect()
   }, [projectId])
+
+  if (renamed) return <Navigate to={`/work/${renamed.id}`} replace />
 
   // Project not found — show a graceful fallback
   if (!project) {

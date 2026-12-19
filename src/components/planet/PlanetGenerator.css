@@ -173,6 +173,50 @@
   color: var(--bone);
 }
 
+/* ---------- Planet type ---------- */
+
+.pg-kinds {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0;
+  margin-bottom: 1rem;
+  border: 1px solid var(--ash);
+}
+
+.pg-kind {
+  padding: 0.5rem 0.25rem;
+  background: transparent;
+  border: 0;
+  border-right: 1px solid var(--ash);
+  border-bottom: 1px solid var(--ash);
+  color: var(--bone);
+  font-size: 0.6rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 200ms ease, background-color 200ms ease;
+}
+
+.pg-kind:nth-child(3n) {
+  border-right: 0;
+}
+
+/* Bottom row (items 4–5) has no rule below it */
+.pg-kind:nth-child(n + 4) {
+  border-bottom: 0;
+}
+
+.pg-kind:hover {
+  color: var(--ember-bright);
+}
+
+.pg-kind--on {
+  color: var(--light);
+  background: var(--char);
+  box-shadow: inset 0 -1px 0 var(--ember);
+}
+
 /* ---------- Seed ---------- */
 
 .pg-seed {
@@ -239,6 +283,12 @@
   display: flex;
   flex-direction: column;
   gap: 0.7rem;
+}
+
+.pg-sliders--common {
+  margin-top: 1.1rem;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--char);
 }
 
 .pg-field {

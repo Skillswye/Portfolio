@@ -1,104 +1,103 @@
 // ============================================
-// Planet noise — port of the UE5 material functions.
-// Pure functions, no three.js: shared by the mesh worker and the moon.
-// The GLSL twin used by the cloud shell lives in noise.glsl.js and must
-// stay bit-for-bit compatible with hashLattice / grad below.
+// USim noise — a 1:1 port of the "PL" struct inside the game's terrain
+// shaders (M_Planet*, F:/Planet/Content/Planet/Materials) and of
+// PlanetCore::FNoise in PlanetTerrainCore.h.
+//
+// Hash: pcg3d. Gradients: the hash's top 16 bits mapped to [-1, 1]^3, so the
+// same seed gives the same planet as the game (mirrored: UE is left-handed).
+// The GLSL twin in noise.glsl.js must stay bit-for-bit identical.
+// Used on the CPU only for the OBJ export; the screen runs the GLSL.
 // ============================================
 
 const imul = Math.imul
+const H = new Uint32Array(3) // pcg3 output scratch
 
-/** PCG-style 32-bit integer hash (Jarzynski & Olano, 2020). */
-export function pcg(v) {
-  const state = (imul(v >>> 0, 747796405) + 2891336453) >>> 0
-  const word = imul(((state >>> ((state >>> 28) + 4)) ^ state) >>> 0, 277803737) >>> 0
-  return ((word >>> 22) ^ word) >>> 0
-}
-
-/**
- * Per-(seed, salt) base hash. Mixing salt into the lattice hash keeps every
- * noise layer (continents, mountains, lakes…) uncorrelated with the others.
- */
-export function noiseBase(seed, salt) {
-  return pcg((pcg(salt >>> 0) + (seed >>> 0)) >>> 0)
-}
-
-// Large odd primes to spread the lattice coordinates before hashing.
-const PX = 0x8da6b343
-const PY = 0xd8163841
-const PZ = 0xcb1ab31f
-
-function hashLattice(ix, iy, iz, base) {
-  return pcg((imul(ix, PX) ^ imul(iy, PY) ^ imul(iz, PZ) ^ base) >>> 0)
-}
-
-// 12 cube-edge gradients (Perlin 2002), scaled to unit length so σ(gn) ≈ 0.19,
-// which is what the UE normalisation constants (0.235 / 0.225 / 0.22) assume.
-const GX = [1, -1, 1, -1, 1, -1, 1, -1, 0, 0, 0, 0]
-const GY = [1, 1, -1, -1, 0, 0, 0, 0, 1, -1, 1, -1]
-const GZ = [0, 0, 0, 0, 1, 1, -1, -1, 1, 1, -1, -1]
-
-function grad(h, x, y, z) {
-  const i = h % 12
-  return (GX[i] * x + GY[i] * y + GZ[i] * z) * Math.SQRT1_2
+/** pcg3d, exactly as the HLSL: v = v*1664525+1013904223, mix, xorshift, mix. */
+export function pcg3(x, y, z) {
+  x = (imul(x, 1664525) + 1013904223) >>> 0
+  y = (imul(y, 1664525) + 1013904223) >>> 0
+  z = (imul(z, 1664525) + 1013904223) >>> 0
+  x = (x + imul(y, z)) >>> 0
+  y = (y + imul(z, x)) >>> 0
+  z = (z + imul(x, y)) >>> 0
+  x = (x ^ (x >>> 16)) >>> 0
+  y = (y ^ (y >>> 16)) >>> 0
+  z = (z ^ (z >>> 16)) >>> 0
+  x = (x + imul(y, z)) >>> 0
+  y = (y + imul(z, x)) >>> 0
+  z = (z + imul(x, y)) >>> 0
+  H[0] = x
+  H[1] = y
+  H[2] = z
+  return H
 }
 
 const fade = (f) => f * f * f * (f * (f * 6 - 15) + 10)
 const lerp = (a, b, t) => a + (b - a) * t
+export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
+export function smoothstep(e0, e1, x) {
+  if (e0 === e1) return x >= e0 ? 1 : 0
+  const t = clamp01((x - e0) / (e1 - e0))
+  return t * t * (3 - 2 * t)
+}
+export const step = (edge, x) => (x >= edge ? 1 : 0)
 
-/**
- * 3D gradient noise, roughly in [-1, 1] (σ ≈ 0.2).
- * `base` comes from noiseBase(seed, salt) — callers that evaluate many points
- * with the same salt should hoist it; gn() below does it for you.
- */
-export function gradientNoise(x, y, z, base) {
-  const fx = Math.floor(x)
-  const fy = Math.floor(y)
-  const fz = Math.floor(z)
-  const ix = fx | 0
-  const iy = fy | 0
-  const iz = fz | 0
-  const x0 = x - fx
-  const y0 = y - fy
-  const z0 = z - fz
-  const x1 = x0 - 1
-  const y1 = y0 - 1
-  const z1 = z0 - 1
-  const u = fade(x0)
-  const v = fade(y0)
-  const w = fade(z0)
-
-  const n000 = grad(hashLattice(ix, iy, iz, base), x0, y0, z0)
-  const n100 = grad(hashLattice(ix + 1, iy, iz, base), x1, y0, z0)
-  const n010 = grad(hashLattice(ix, iy + 1, iz, base), x0, y1, z0)
-  const n110 = grad(hashLattice(ix + 1, iy + 1, iz, base), x1, y1, z0)
-  const n001 = grad(hashLattice(ix, iy, iz + 1, base), x0, y0, z1)
-  const n101 = grad(hashLattice(ix + 1, iy, iz + 1, base), x1, y0, z1)
-  const n011 = grad(hashLattice(ix, iy + 1, iz + 1, base), x0, y1, z1)
-  const n111 = grad(hashLattice(ix + 1, iy + 1, iz + 1, base), x1, y1, z1)
-
-  return lerp(
-    lerp(lerp(n000, n100, u), lerp(n010, n110, u), v),
-    lerp(lerp(n001, n101, u), lerp(n011, n111, u), v),
-    w
-  )
+/** probit: percentage → threshold on a σ-normalised fbm (Tukey-lambda approximation). */
+export function probit(p) {
+  const q = p < 0.0005 ? 0.0005 : p > 0.9995 ? 0.9995 : p
+  return 4.91 * (Math.pow(q, 0.14) - Math.pow(1 - q, 0.14))
 }
 
 /**
- * Factory bound to one seed. Base hashes are cached per salt, so the hot loop
- * in terrain.js does one Map lookup per octave instead of two extra pcg calls.
+ * Noise bound to one seed, like `PL f; f.seed = uint(Seed);`.
+ * Gradient offsets per salt are cached — the hot loop only hashes corners.
  */
 export function createNoise(seed) {
-  const bases = new Map()
-  const baseFor = (salt) => {
-    let b = bases.get(salt)
-    if (b === undefined) {
-      b = noiseBase(seed, salt)
-      bases.set(salt, b)
+  seed = seed >>> 0
+  const offsets = new Map()
+  const offsetFor = (salt) => {
+    let o = offsets.get(salt)
+    if (!o) {
+      o = [
+        (imul(seed, 7919) + imul(salt, 131)) >>> 0,
+        (imul(seed, 104729) + imul(salt, 71)) >>> 0,
+        (imul(seed, 1299709) + imul(salt, 37)) >>> 0,
+      ]
+      offsets.set(salt, o)
     }
-    return b
+    return o
   }
 
-  const gn = (x, y, z, salt) => gradientNoise(x, y, z, baseFor(salt))
+  // dot(grd(i, salt), f) for one lattice corner
+  function corner(ix, iy, iz, o, fx, fy, fz) {
+    const h = pcg3((ix + o[0]) >>> 0, (iy + o[1]) >>> 0, (iz + o[2]) >>> 0)
+    return ((h[0] >>> 16) / 32767.5 - 1) * fx + ((h[1] >>> 16) / 32767.5 - 1) * fy + ((h[2] >>> 16) / 32767.5 - 1) * fz
+  }
+
+  function gn(x, y, z, salt) {
+    const o = offsetFor(salt >>> 0)
+    const fxf = Math.floor(x)
+    const fyf = Math.floor(y)
+    const fzf = Math.floor(z)
+    const ix = fxf | 0
+    const iy = fyf | 0
+    const iz = fzf | 0
+    const fx = x - fxf
+    const fy = y - fyf
+    const fz = z - fzf
+    const u = fade(fx)
+    const v = fade(fy)
+    const w = fade(fz)
+    const n000 = corner(ix, iy, iz, o, fx, fy, fz)
+    const n100 = corner(ix + 1, iy, iz, o, fx - 1, fy, fz)
+    const n010 = corner(ix, iy + 1, iz, o, fx, fy - 1, fz)
+    const n110 = corner(ix + 1, iy + 1, iz, o, fx - 1, fy - 1, fz)
+    const n001 = corner(ix, iy, iz + 1, o, fx, fy, fz - 1)
+    const n101 = corner(ix + 1, iy, iz + 1, o, fx - 1, fy, fz - 1)
+    const n011 = corner(ix, iy + 1, iz + 1, o, fx, fy - 1, fz - 1)
+    const n111 = corner(ix + 1, iy + 1, iz + 1, o, fx - 1, fy - 1, fz - 1)
+    return lerp(lerp(lerp(n000, n100, u), lerp(n010, n110, u), v), lerp(lerp(n001, n101, u), lerp(n011, n111, u), v), w)
+  }
 
   function fbm(x, y, z, n, salt) {
     let s = 0
@@ -118,34 +117,25 @@ export function createNoise(seed) {
     let f = 1
     let w = 1
     for (let k = 0; k < n; k++) {
-      let v = 1 - Math.abs(gn(x * f, y * f, z * f, salt + k * 17)) * 3.2
-      v = v < 0 ? 0 : v > 1 ? 1 : v
+      let v = clamp01(1 - Math.abs(gn(x * f, y * f, z * f, salt + k * 17)) * 3.2)
       v *= v
       s += v * a * w
-      w = v * 1.5 + 0.25
-      w = w < 0 ? 0 : w > 1 ? 1 : w
+      w = clamp01(v * 1.5 + 0.25)
       f *= 2.07
       a *= 0.5
     }
     return s
   }
 
-  return { gn, fbm, ridged }
-}
+  /** The desert craters' cell hash: pcg(uint3(int3(c)) + uint3(salt*13+seed*31, salt*7+seed*17, salt*3+seed*5)). */
+  function cell01(cx, cy, cz, salt) {
+    const h = pcg3(
+      ((cx | 0) + imul(salt, 13) + imul(seed, 31)) >>> 0,
+      ((cy | 0) + imul(salt, 7) + imul(seed, 17)) >>> 0,
+      ((cz | 0) + imul(salt, 3) + imul(seed, 5)) >>> 0
+    )
+    return [(h[0] >>> 16) / 65535, (h[1] >>> 16) / 65535, (h[2] >>> 16) / 65535]
+  }
 
-/**
- * Percentage → noise threshold. Tukey-lambda approximation of the standard
- * normal quantile; the fbm layers are divided by their σ so that, e.g.,
- * c > probit(0.6) covers ~40% of the sphere.
- */
-export function probit(p) {
-  const q = p < 0.0005 ? 0.0005 : p > 0.9995 ? 0.9995 : p
-  return 4.91 * (Math.pow(q, 0.14) - Math.pow(1 - q, 0.14))
-}
-
-export const clamp01 = (x) => (x < 0 ? 0 : x > 1 ? 1 : x)
-
-export function smoothstep(e0, e1, x) {
-  const t = clamp01((x - e0) / (e1 - e0))
-  return t * t * (3 - 2 * t)
+  return { seed, gn, fbm, ridged, cell01 }
 }

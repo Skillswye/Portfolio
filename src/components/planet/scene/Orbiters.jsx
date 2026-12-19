@@ -1,8 +1,8 @@
 import React, { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { useFrame } from '@react-three/fiber'
-import { IcosahedronGeometry, BufferAttribute, Color } from 'three'
-import { createNoise } from '../lib/noise.js'
-import { SCENE } from '../palette.js'
+import { MeshStandardMaterial } from 'three'
+import { noiseGLSL } from '../lib/noise.glsl.js'
+import { MOON_STYLES, SCENE } from '../palette.js'
 
 const TAU = Math.PI * 2
 
@@ -28,60 +28,73 @@ function Orbit({ radius, period, tilt, phase = 0, animate, children }) {
   )
 }
 
-// ---------- Moon: low-poly, flat-shaded, noise-banded greys ----------
+// ---------- Moons: port of M_Moon (Style 0..7) ----------
 
-function useMoonGeometry(seed) {
-  const geometry = useMemo(() => {
-    const g = new IcosahedronGeometry(0.17, 2) // non-indexed: 3 verts per face
-    const { gn, fbm } = createNoise(seed ^ 0x5bd1e995)
-    const pos = g.getAttribute('position')
-    const colors = new Float32Array(pos.count * 3)
-    const shades = SCENE.moonShades.map((h) => new Color(h))
-    for (let f = 0; f < pos.count; f += 3) {
-      let cx = 0
-      let cy = 0
-      let cz = 0
-      for (let k = 0; k < 3; k++) {
-        cx += pos.getX(f + k)
-        cy += pos.getY(f + k)
-        cz += pos.getZ(f + k)
-      }
-      const l = Math.hypot(cx, cy, cz)
-      cx /= l
-      cy /= l
-      cz /= l
-      const v = fbm(cx * 3, cy * 3, cz * 3, 3, 600) / 0.215 + gn(cx * 9, cy * 9, cz * 9, 640) * 1.5
-      // base · light highlands · dark maria · bright ejecta
-      const s = v < -0.7 ? shades[2] : v < 0.25 ? shades[0] : v < 1.1 ? shades[1] : shades[3]
-      for (let k = 0; k < 3; k++) {
-        colors[(f + k) * 3] = s.r
-        colors[(f + k) * 3 + 1] = s.g
-        colors[(f + k) * 3 + 2] = s.b
-      }
-    }
-    g.setAttribute('color', new BufferAttribute(colors, 3))
-    return g
-  }, [seed])
-  useEffect(() => () => geometry.dispose(), [geometry])
-  return geometry
+const vec3 = ([r, g, b]) => `vec3(${r.toFixed(3)}, ${g.toFixed(3)}, ${b.toFixed(3)})`
+
+function makeMoonMaterial(style) {
+  const [hi, mid, lo] = MOON_STYLES[style]
+  const m = new MeshStandardMaterial({ roughness: 0.95, metalness: 0 })
+  m.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vMoonPos;')
+      .replace('#include <begin_vertex>', '#include <begin_vertex>\nvMoonPos = position;')
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>\nvarying vec3 vMoonPos;\n${noiseGLSL}`)
+      .replace(
+        '#include <color_fragment>',
+        `gSeed = ${7 + style * 13}u;
+        vec3 md = normalize(vMoonPos).zxy;
+        float mn = fbm(md * 2.4, 4, 600u) / 0.23;
+        float mc = gn(md * 7.0, 640u);
+        float mcv = clamp(1.0 - abs(gn(md * 2.6, 650u) + 0.4 * gn(md * 6.0, 651u)) * 3.6, 0.0, 1.0);
+        float mck = smoothstep(0.72, 0.9, mcv);
+        vec3 mEm = vec3(0.0);
+        vec3 mCol = (mn > 0.5) ? ${vec3(hi)} : ((mn > -0.4) ? ${vec3(mid)} : ${vec3(lo)});
+        ${style === 0 || style === 5 ? 'if (mc > 0.27) mCol *= 0.62;' : ''}
+        ${style === 1 ? 'if (mc > 0.27) mCol = vec3(0.25, 0.05, 0.02);' : ''}
+        ${style === 3 ? 'if (mc > 0.27) mCol = vec3(0.55, 0.50, 0.45);' : ''}
+        ${style === 2 ? 'mCol = mix(mCol, vec3(0.45, 0.25, 0.15), mck);' : ''}
+        ${style === 6 ? 'mCol = mix(mCol, vec3(0.05, 0.25, 0.60), mck);' : ''}
+        ${style === 7 ? 'mCol = mix(mCol, vec3(1.0, 0.3, 0.03), mck); mEm = vec3(1.0, 0.3, 0.03) * mck * 4.0;' : ''}
+        mEm += mCol * 0.03;
+        diffuseColor.rgb = mCol;`
+      )
+      .replace('#include <emissivemap_fragment>', 'totalEmissiveRadiance += mEm;')
+  }
+  m.customProgramCacheKey = () => `usim-moon-${style}`
+  return m
 }
 
-export function Moon({ seed, animate }) {
-  const geometry = useMoonGeometry(seed)
+function Moon({ style, index, base, animate }) {
+  const material = useMemo(() => makeMoonMaterial(style), [style])
+  useEffect(() => () => material.dispose(), [material])
+  const radius = 0.19 - index * 0.035
   return (
-    <Orbit radius={2.5} period={60} tilt={[0.22, -0.12]} phase={2.2} animate={animate}>
-      <mesh geometry={geometry}>
-        <meshStandardMaterial vertexColors flatShading roughness={0.95} metalness={0} />
+    <Orbit
+      radius={base + index * 0.62}
+      period={60 + index * 28}
+      tilt={[0.22 - index * 0.17, -0.12 + index * 0.21]}
+      phase={2.2 + index * 2.1}
+      animate={animate}
+    >
+      <mesh material={material}>
+        <sphereGeometry args={[radius, 48, 32]} />
       </mesh>
     </Orbit>
   )
 }
 
+/** The kind's moons: one grey, a gas giant's three, the desert's twins… */
+export function Moons({ styles, base, animate }) {
+  return styles.map((style, i) => <Moon key={`${i}-${style}`} style={style} index={i} base={base} animate={animate} />)
+}
+
 // ---------- Satellite: gold bus + two navy solar panels ----------
 
-export function Satellite({ animate }) {
+export function Satellite({ radius = 1.4, animate }) {
   return (
-    <Orbit radius={1.4} period={20} tilt={[1.05, 0.4]} phase={0.6} animate={animate}>
+    <Orbit radius={radius} period={20} tilt={[1.05, 0.4]} phase={0.6} animate={animate}>
       <mesh>
         <boxGeometry args={[0.03, 0.03, 0.03]} />
         <meshStandardMaterial color={SCENE.satelliteBody} metalness={0.7} roughness={0.35} />

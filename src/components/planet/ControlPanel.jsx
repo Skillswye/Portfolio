@@ -1,5 +1,5 @@
 import React, { useId } from 'react'
-import { SLIDERS, TOGGLES, formatValue } from './params.js'
+import { KINDS, KIND_BY_ID, COMMON_SLIDERS, COMMON_TOGGLES, formatValue } from './params.js'
 
 function Chevron() {
   return (
@@ -28,41 +28,83 @@ function DownloadIcon() {
   )
 }
 
+function Slider({ uid, knob, value, onChange }) {
+  const id = `${uid}-${knob.key}`
+  const text = formatValue(knob, value)
+  return (
+    <div className="pg-field">
+      <label htmlFor={id} className="pg-label">
+        {knob.label}
+      </label>
+      <output htmlFor={id} className="pg-field__value mono">
+        {text}
+      </output>
+      <input
+        id={id}
+        type="range"
+        className="pg-range"
+        min={knob.min}
+        max={knob.max}
+        step={knob.step ?? (knob.max - knob.min) / 200}
+        value={value}
+        aria-valuetext={text}
+        onChange={(e) => onChange(knob.key, parseFloat(e.target.value))}
+      />
+    </div>
+  )
+}
+
 export default function ControlPanel({
   params,
-  onChange,
+  onKind,
+  onKnob,
+  onSwitch,
+  onCommon,
   onRandomize,
   onExport,
   exporting,
   canExport,
-  stats,
   open,
   onToggleOpen,
 }) {
   const uid = useId()
   const bodyId = `${uid}-body`
+  const kind = KIND_BY_ID[params.kind]
+  const knobs = params.knobs[kind.id]
+  const switches = params.switches[kind.id]
 
   return (
-    <aside className={`pg-panel ${open ? 'pg-panel--open' : ''}`} aria-label="Planet generator controls">
+    <aside className={`pg-panel ${open ? 'pg-panel--open' : ''}`} aria-label="Planet editor controls">
       <div className="pg-panel__head">
-        <span className="pg-panel__title mono">Parameters</span>
-        <button
-          type="button"
-          className="pg-panel__toggle mono"
-          aria-expanded={open}
-          aria-controls={bodyId}
-          onClick={onToggleOpen}
-        >
+        <span className="pg-panel__title mono">Planet Editor</span>
+        <button type="button" className="pg-panel__toggle mono" aria-expanded={open} aria-controls={bodyId} onClick={onToggleOpen}>
           {open ? 'Hide' : 'Show'}
           <Chevron />
         </button>
       </div>
 
       <div id={bodyId} className="pg-panel__body" hidden={!open}>
+        <div className="pg-kinds" role="radiogroup" aria-label="Planet type">
+          {KINDS.map((k) => (
+            <button
+              key={k.id}
+              type="button"
+              role="radio"
+              aria-checked={k.id === kind.id}
+              className={`pg-kind mono ${k.id === kind.id ? 'pg-kind--on' : ''}`}
+              onClick={() => onKind(k.id)}
+            >
+              {k.label}
+            </button>
+          ))}
+        </div>
+
         <div className="pg-seed">
           <div className="pg-seed__readout">
             <span className="pg-label__en mono">Seed</span>
-            <output className="pg-seed__value mono" aria-live="polite">{params.seed}</output>
+            <output className="pg-seed__value mono" aria-live="polite">
+              {params.seed}
+            </output>
           </div>
           <button type="button" className="pg-btn mono" onClick={onRandomize}>
             <DiceIcon />
@@ -71,66 +113,40 @@ export default function ControlPanel({
         </div>
 
         <div className="pg-sliders">
-          {SLIDERS.map((s) => {
-            const id = `${uid}-${s.key}`
-            const value = params[s.key]
-            const text = formatValue(s, value)
-            return (
-              <div className="pg-field" key={s.key}>
-                <label htmlFor={id} className="pg-label">
-                  {s.label}
-                </label>
-                <output htmlFor={id} className="pg-field__value mono">{text}</output>
-                <input
-                  id={id}
-                  type="range"
-                  className="pg-range"
-                  min={s.min}
-                  max={s.max}
-                  step={s.step}
-                  value={value}
-                  aria-valuetext={text}
-                  onChange={(e) => onChange(s.key, parseFloat(e.target.value))}
-                />
-              </div>
-            )
-          })}
+          {kind.knobs.map((knob) => (
+            <Slider key={`${kind.id}-${knob.key}`} uid={`${uid}-${kind.id}`} knob={knob} value={knobs[knob.key]} onChange={onKnob} />
+          ))}
+        </div>
+
+        <div className="pg-sliders pg-sliders--common">
+          {COMMON_SLIDERS.map((knob) => (
+            <Slider key={knob.key} uid={uid} knob={knob} value={params[knob.key]} onChange={onCommon} />
+          ))}
         </div>
 
         <fieldset className="pg-toggles">
           <legend className="pg-label__en mono">Layers</legend>
-          {TOGGLES.map((t) => (
+          {kind.switches.map((s) => (
+            <label className="pg-check" key={`${kind.id}-${s.key}`}>
+              <input type="checkbox" checked={switches[s.key]} onChange={(e) => onSwitch(s.key, e.target.checked)} />
+              <span className="pg-label">{s.label}</span>
+            </label>
+          ))}
+          {COMMON_TOGGLES.map((t) => (
             <label className="pg-check" key={t.key}>
-              <input
-                type="checkbox"
-                checked={params[t.key]}
-                onChange={(e) => onChange(t.key, e.target.checked)}
-              />
+              <input type="checkbox" checked={params[t.key]} onChange={(e) => onCommon(t.key, e.target.checked)} />
               <span className="pg-label">{t.label}</span>
             </label>
           ))}
         </fieldset>
 
-        <button
-          type="button"
-          className="pg-btn pg-btn--wide mono"
-          onClick={onExport}
-          disabled={!canExport || exporting}
-        >
+        <button type="button" className="pg-btn pg-btn--wide mono" onClick={onExport} disabled={!canExport || exporting}>
           <DownloadIcon />
           {exporting ? 'Exporting…' : 'Export .OBJ'}
         </button>
+        {!canExport && <p className="pg-stats mono">No solid surface to export</p>}
 
-        <p className="pg-note">
-          Land = 100% − Ocean. Mountains, hills, lakes, forest and desert are shares of land area.
-        </p>
-
-        {stats && (
-          <p className="pg-stats mono">
-            {stats.verts.toLocaleString('en-US')} verts ·{' '}
-            {stats.refining ? 'refining…' : `built in ${Math.round(stats.ms)} ms`}
-          </p>
-        )}
+        <p className="pg-note">{kind.hint}</p>
       </div>
     </aside>
   )
