@@ -44,11 +44,9 @@ export default function About() {
               </li>
               <li>
                 <span className="mono about__contact-tag">LinkedIn</span>
-                <a href="#" target="_blank" rel="noopener">[your-linkedin]</a>
-              </li>
-              <li>
-                <span className="mono about__contact-tag">Location</span>
-                <span>Savannah, Georgia · USA</span>
+                <a href="https://www.linkedin.com/in/ziye-zhao-3b98b2249" target="_blank" rel="noopener noreferrer">
+                  linkedin.com/in/ziye-zhao-3b98b2249
+                </a>
               </li>
             </ul>
           </div>
@@ -56,9 +54,7 @@ export default function About() {
           <div className="about__card">
             <span className="mono about__card-label">— Skills —</span>
             <ul className="about__tools">
-              <li>Unreal Engine 5 (Blueprint)</li>
-              <li>Maya</li>
-              <li>Twine · Harlowe</li>
+              <li>Unreal Engine 5</li>
               <li>Niagara · HLSL</li>
               <li>C++</li>
               <li>Java</li>
