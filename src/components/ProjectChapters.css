@@ -145,6 +145,71 @@
   text-align: center;
 }
 
+/* ---------- Collapsible source code ---------- */
+
+.chapter__code {
+  max-width: 900px;
+  margin: 0 auto 4rem;
+  border-top: 1px solid var(--char);
+  border-bottom: 1px solid var(--char);
+}
+
+.chapter__code-summary {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 1.1rem 0;
+  cursor: pointer;
+  list-style: none;
+  color: var(--bone);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+  transition: color 200ms ease;
+}
+
+.chapter__code-summary::-webkit-details-marker {
+  display: none;
+}
+
+.chapter__code-summary::before {
+  content: '+';
+  color: var(--ember);
+  width: 1ch;
+  flex: none;
+}
+
+.chapter__code[open] > .chapter__code-summary::before {
+  content: '−';
+}
+
+.chapter__code-summary:hover {
+  color: var(--light);
+}
+
+.chapter__code-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.chapter__code-lines {
+  flex: none;
+}
+
+.chapter__code-body {
+  margin: 0 0 1.5rem;
+  padding: 1.5rem;
+  max-height: 70vh;
+  overflow: auto;
+  background: var(--night);
+  border: 1px solid var(--char);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.65;
+  color: var(--pale);
+  white-space: pre;
+  tab-size: 4;
+}
+
 /* The embedded web planet editor brings its own top rule; inside a chapter it
    follows straight on from the prose above. */
 .chapter .pg-section {

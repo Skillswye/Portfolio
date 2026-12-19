@@ -17,6 +17,10 @@ import './ProjectChapters.css'
  *   { type: 'row', items: [clip | still], caption? }  — with a caption the row is
  *      one figure and items show a short `tag`; without, each item is numbered
  *   { type: 'embed', name: 'planetEditor' }
+ *   { type: 'code', summary, language?, code }  — collapsed by default
+ *
+ * A single clip or still may set `fig` (e.g. '03a') to label itself as a
+ * sub-figure of the one before; it doesn't advance the count.
  */
 
 const EMBEDS = {
@@ -39,6 +43,21 @@ function Caption({ fig, text }) {
     <figcaption className="chapter__caption mono">
       FIG. {fig} · {text}
     </figcaption>
+  )
+}
+
+function CodeBlock({ block }) {
+  const lines = block.code.split('\n').length
+  return (
+    <details className="chapter__code reveal">
+      <summary className="chapter__code-summary mono">
+        <span className="chapter__code-title">{block.summary}</span>
+        <span className="chapter__code-lines">{lines} lines</span>
+      </summary>
+      <pre className="chapter__code-body" tabIndex={0} aria-label={block.summary}>
+        <code className={block.language ? `language-${block.language}` : undefined}>{block.code}</code>
+      </pre>
+    </details>
   )
 }
 
@@ -84,6 +103,7 @@ export default function ProjectChapters({ chapters }) {
 
           {ch.blocks.map((b, i) => {
             if (b.type === 'text') return <TextBlock key={i} block={b} />
+            if (b.type === 'code') return <CodeBlock key={i} block={b} />
             if (b.type === 'embed') return EMBEDS[b.name]?.(nextFig()) ?? null
             if (b.type === 'row') {
               const cols = b.items.length
@@ -119,7 +139,7 @@ export default function ProjectChapters({ chapters }) {
             return (
               <figure key={i} className="chapter__figure reveal">
                 <Media item={b} sizes="(max-width: 1100px) 100vw, 1100px" />
-                <Caption fig={nextFig()} text={b.caption} />
+                <Caption fig={b.fig || nextFig()} text={b.caption} />
               </figure>
             )
           })}

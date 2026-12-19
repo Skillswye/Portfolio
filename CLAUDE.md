@@ -115,6 +115,21 @@ npm run preview  # 本地预览生产构建
 - 所有运动乘 `useFrame` 的 `dt`；`Motion` 开关在 `prefers-reduced-motion` 下默认关闭。
 - three 自带的 OBJExporter 不给 Mesh 写顶点色，所以 `lib/exportPlanet.js` 是手写的 OBJ writer。
 
+## 项目 04：Rewind（`/work/rewind`）
+
+时间倒流法术 VFX，UE 工程在 `F:\Magic`（只读）。素材原件在桌面 `rewind-assets\`。
+
+- **素材**：`public/rewind/img/<名字>-1920.webp` / `-960.webp` / `-960.jpg`；`public/rewind/video/showcase.mp4`（FX Scene.mp4 去掉片头标题卡和片尾字幕，2.9s → 77.0s，1080p CRF 23、`-g 60`、保留音频）+ `showcase-poster.webp`；`crack-params.mp4` 是 Jason 提供的原文件，直接用。
+- 页面完全由 `projects.js` 的 `chapters` 驱动，复用 USim 的章节组件。为它加的通用能力：
+  - `meta: [{ label, value }]` 替换默认的 Year / Engine / Role 信息条（4 项时最后一列加宽）。
+  - `trailerLabel` 改主视频下的说明（默认 "Trailer"）。
+  - 单个 clip / still 可以写 `fig: '03a'` 作为子图，不占编号。
+  - `{ type: 'code', summary, code }`：默认折叠的源码块（`<details>`）。
+  - `creditNote`：一句话的 Credits；没有 `systems` 时不渲染 Systems 区块。
+- 页面上的 HLSL 和 `F:\Magic\Content\Material\M_GroundCrack.uasset` 的 Custom 节点逐字一致（已脚本比对），不要手动改格式。
+- **署名（Jason 指定的原话）**：Claude (Anthropic) assisted with debugging. Concept, design, art direction and the final piece are by Ziye Zhao. Claude 只写 debugging（Jason 要求的）。
+- 其他来源列在 `credits`：Freesound 音效（CC0）、Claude 生成的 BGM / 音效（用 GeneralUser GS SoundFont 采样）、Claude 程序化生成的贴图、Fab 的三个动画包。Vefects 的 Zap VFX 地面贴图已被 Jason 换掉，不要列。
+
 ## 无障碍
 
 - 焦点样式在 global.css 的 `:focus-visible`，用琥珀色描边。不要 `outline: none`。

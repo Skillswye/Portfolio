@@ -25,6 +25,79 @@ const usimStill = (name, caption, alt, tag) => ({
   tag,
 })
 
+// Rewind media lives in public/rewind/: video/ (showcase + crack-params clip)
+// and img/<name>-1920.webp, -960.webp and a -960.jpg fallback (all 1920 × 1080).
+const rewindStill = (name, caption, alt) => ({
+  type: 'still',
+  webp: `/rewind/img/${name}-1920.webp 1920w, /rewind/img/${name}-960.webp 960w`,
+  src: `/rewind/img/${name}-960.jpg`,
+  width: 1920,
+  height: 1080,
+  caption,
+  alt,
+})
+
+// Copied as-is from the Custom node in M_GroundCrack (F:\Magic).
+const REWIND_GROUND_HLSL = `float dt = Tm - T;
+float on = dt > 0.0 ? 1.0 : 0.0;
+float aA = saturate(dt / 0.22);
+float am = aA - 1.0;
+float eLift = 1.0 + 2.70158 * am * am * am + 1.70158 * am * am;
+float grow = saturate(dt / 0.18);
+float2 u = normalize(D.zw + float2(0.00001, 0.0));
+float2 w = float2(-u.y, u.x);
+
+float hs[3];
+[unroll] for (int k = 0; k < 3; k++)
+{
+    float2 q = P.xy - D.xy + (k == 1 ? float2(6.0, 0.0) : (k == 2 ? float2(0.0, 6.0) : float2(0.0, 0.0)));
+
+float a = dot(q, u);
+float b = dot(q, w);
+float hIn = 0.0; float inside = 0.0; float rim = 0.0;
+float m = 0.0; float eg = 0.0; float bg = 0.0;
+[unroll] for (int arm = 0; arm < 2; arm++)
+{
+    float s  = arm == 0 ? a : b;
+    float t  = arm == 0 ? b : a;
+    float L  = arm == 0 ? (s > 0.0 ? L1 : L1 * 0.85) : L2;
+    float sa = abs(s);
+    float side = t >= 0.0 ? 1.0 : -1.0;
+    float seed = arm * 17.0 + side * 5.0 + (s > 0.0 ? 2.0 : 0.0);
+    float f  = sa / 22.0;
+    float i0 = floor(f);
+    float fr = f - i0;
+    float n0 = frac(sin((i0 + seed) * 127.1) * 43758.5453);
+    float n1 = frac(sin((i0 + 1.0 + seed) * 127.1) * 43758.5453);
+    float nz = lerp(n0, n1, fr * fr * (3.0 - 2.0 * fr)) - 0.5;
+    float taper = saturate(1.0 - sa / L);
+    float reach = saturate((L * grow - sa) / 40.0);
+    float Wd = (W * pow(taper, 0.6) + nz * 12.0 * taper) * reach;
+    float d  = abs(t) - Wd;
+    float PW = 55.0;
+    float sp = sa - abs(t) * 0.55 + side * 17.0 + arm * 9.0 + nz * 10.0;
+    float seg = floor(sp / PW);
+    float r  = frac(sin((seg + seed * 3.1) * 91.7) * 43758.5453);
+    float R  = 65.0 + 45.0 * r + 20.0 * nz;
+    float lift = H * (0.55 + 0.7 * r) * sqrt(taper) * reach * saturate(1.0 - max(d, 0.0) / R);
+    float depth = -Dp * pow(taper, 0.7) * reach;
+    if (d < 0.0 && Wd > 0.5) { inside = 1.0; hIn = min(hIn, depth); }
+    else { rim = max(rim, lift); }
+    m  = max(m, saturate(-d / 3.0) * saturate(Wd));
+    eg = max(eg, exp(-max(d, 0.0) / 10.0) * saturate(Wd) * reach);
+    float fb = frac(sp / PW);
+    float db = min(fb, 1.0 - fb) * PW;
+    bg = max(bg, saturate(1.0 - db / 2.5) * saturate(1.0 - max(d, 0.0) / R) * (d > 0.0 ? 1.0 : 0.0) * taper * reach);
+}
+float pit = -Dp * 0.5 * saturate(1.0 - length(q) / 70.0);
+float h = (inside > 0.5 ? hIn * aA : rim * eLift) + pit * aA;
+h *= on;
+
+    hs[k] = h;
+}
+float3 N = normalize(float3(-(hs[1] - hs[0]) / 6.0, -(hs[2] - hs[0]) / 6.0, 1.0));
+return float4(N, hs[0]);`
+
 export const featuredProjects = [
   {
     id: 'runic-vanguard',
@@ -502,6 +575,200 @@ export const featuredProjects = [
       { label: '3D models', value: 'Built with Claude in Blender, directed by Ziye Zhao' },
       { label: 'Sound & music', value: 'Generated with Claude' },
       { label: 'Engine', value: 'Unreal Engine 5.8.4' },
+    ],
+    media: [],
+  },
+  {
+    id: 'rewind',
+    number: '04',
+    title: 'Rewind',
+    subtitle: 'Time-Rewind Spell VFX / Unreal Engine 5',
+    year: '2026',
+    // Replaces the Year / Engine / Role strip on this page.
+    meta: [
+      { label: 'Role', value: 'Solo project' },
+      { label: 'Course', value: 'GAME 742, SCAD (Fall 2026)' },
+      { label: 'Date', value: 'Nov 2026' },
+      { label: 'Tools', value: 'Unreal Engine 5.8 · Blueprint, Niagara, Material Editor, Sequencer, Movie Render Queue' },
+    ],
+    tagline: 'Six seconds, taken back.',
+    poster: '/rewind/img/hero-960.jpg',
+    posterWebp: '/rewind/img/hero-960.webp 960w, /rewind/img/hero-1920.webp 1920w',
+    posterWidth: 1920,
+    posterHeight: 1080,
+    posterAlt:
+      'A gold clock dial with Roman numerals glowing in the air behind the dark silhouette of the caster, on an empty grey stage',
+    trailer: {
+      src: '/rewind/video/showcase.mp4',
+      poster: '/rewind/video/showcase-poster.webp',
+      width: 1920,
+      height: 1080,
+    },
+    trailerLabel: 'Showcase',
+    logline:
+      'A time-rewind spell VFX in Unreal Engine 5. The caster freezes an attacking enemy, rewinds him along his own path, then pins him to the ground with giant clock hands.',
+    chapters: [
+      {
+        id: 'rewind-overview',
+        act: 'Overview',
+        title: 'The spell, beat by beat.',
+        blocks: [
+          {
+            type: 'text',
+            points: [
+              { label: '01', detail: 'The enemy jumps in with an axe attack.' },
+              { label: '02', detail: 'He slows down and freezes mid-air.' },
+              { label: '03', detail: 'The caster raises a hand and a gold clock dial opens between them.' },
+              { label: '04', detail: 'He is rewound back along his own path for about six seconds, stuttering frame by frame and leaving gold afterimages. The dial’s hands spin backward the whole time, and the dial shatters when the rewind ends.' },
+              { label: '05', detail: 'Two small clock hands fly out of portals and pierce his chest.' },
+              { label: '06', detail: 'A large clock hand slams down. The ground splits into a glowing cross-shaped fissure and slabs are thrown up.' },
+              { label: '07', detail: 'The enemy dissolves into gold sand.' },
+            ],
+          },
+        ],
+      },
+      {
+        id: 'rewind-rewind',
+        act: 'Blueprint, not Sequencer',
+        title: 'Rewind and afterimages',
+        blocks: [
+          {
+            type: 'text',
+            body: [
+              'BP_RewindEnemy drives the whole rewind in Blueprint, so it behaves like a real skill rather than a baked animation.',
+            ],
+            points: [
+              { label: 'Freeze', detail: 'When the spell hits, a SlowDown timeline eases the enemy to a stop and records where his attack animation was (FreezeTime).' },
+              { label: 'Stutter', detail: 'The rewind steps the animation backward in fixed chunks (StepSize, StepInterval) instead of playing it smoothly in reverse. That gives the frame-by-frame look.' },
+              { label: 'Sync', detail: 'RewindDuration is calculated from how far into the attack the enemy got. The same value goes to the dial’s Niagara system as a user parameter, so the dial’s hands, the rewind and the dial shatter start and end together.' },
+              { label: 'Afterimages', detail: 'Every few steps BP_Ghost spawns a PoseableMeshComponent that copies the enemy’s current pose, gets the gold M_Ghost material and fades out over its lifetime.' },
+              { label: 'Overlay', detail: 'While rewinding, the enemy gets a gold overlay material (M_RewindOverlay) that fades in and out on the OverlayFade timeline.' },
+              { label: 'Caster', detail: 'BP_Caster plays the cast animation and runs a glow up the raised arm (NS_ArmStream + M_ArmGlowMask).' },
+            ],
+          },
+          rewindStill(
+            'afterimages',
+            'Rewind and afterimages',
+            'The enemy pulled backward through the air, trailing gold afterimages of his own pose, with the clock dial glowing on the right'
+          ),
+        ],
+      },
+      {
+        id: 'rewind-clock',
+        act: 'Clock and pins',
+        title: 'Clock hands as projectiles',
+        blocks: [
+          {
+            type: 'text',
+            points: [
+              { label: 'Dial', detail: 'Clock face, rings and hands are textures (T_ClockFace, T_ClockRings, T_ClockHand_*) on emissive materials. The hands are separate meshes so they can rotate on their own.' },
+              { label: 'Timing', detail: 'The dial is one Niagara system, NS_RewindClock. It reads User.RewindDuration to time the backward spin and the shatter (M_DialShard).' },
+              { label: 'Pins', detail: 'BP_PinHand sends the two small hands out of portals (M_PortalFill, M_ClockHandPortal) in straight lines into the chest.' },
+              { label: 'Execution', detail: 'BP_ExecutePin drops the large hand, triggers camera shake (BP_ExecuteShake), spawns NS_ExecuteImpact and starts the ground break.' },
+            ],
+          },
+          rewindStill(
+            'pin-impact',
+            'Clock hands as projectiles',
+            'Two small gold clock hands striking the enemy’s chest in a burst of light, with gold shards scattered in the air behind him'
+          ),
+        ],
+      },
+      {
+        id: 'rewind-ground',
+        act: 'World Position Offset',
+        title: 'Ground deformation',
+        lede:
+          'The cracked ground is not a pre-broken mesh, a decal or a texture swap. The floor itself is pushed around per vertex by its material, using World Position Offset (WPO).',
+        blocks: [
+          rewindStill(
+            'ground-crack',
+            'Ground deformation',
+            'A glowing gold cross-shaped fissure split into the floor, with slabs of ground tilted up along its edges and rock chunks scattered around'
+          ),
+          {
+            type: 'text',
+            heading: 'The parts',
+            points: [
+              { label: 'SM_GroundDense', detail: 'The floor: a heavily subdivided plane, so there are enough vertices to raise slabs and sink a crack. A normal 4-vertex plane could not deform like this.' },
+              { label: 'M_GroundCrack', detail: 'Parent material. All deformation logic is here, in one Custom (HLSL) node.' },
+              { label: 'MI_GroundBreak', detail: 'Material instance on the floor. Only stores the numbers.' },
+              { label: 'MPC_GroundBreak', detail: 'Material Parameter Collection. The trigger between Blueprint and the material.' },
+              { label: 'BP_ExecutePin', detail: 'Writes to the MPC at the moment of impact.' },
+              { label: 'NS_GroundBreak', detail: 'Niagara on top: rock chunks, molten-gold glow in the crack, sparks.' },
+            ],
+          },
+          {
+            type: 'text',
+            heading: '1 · Trigger: a Material Parameter Collection',
+            body: [
+              'MPC_GroundBreak has two parameters: ImpactData, a vector whose xy is the impact point in world space and zw the direction of the cross, and ImpactTime, the game time when the pin hits. When the big pin lands, BP_ExecutePin writes both.',
+              'An MPC is global, so the Blueprint needs no reference to the floor and no dynamic material instance. One write, and every material that reads the MPC reacts. ImpactTime defaults to 99999, so before the hit the elapsed time is negative and the floor stays flat.',
+            ],
+          },
+          {
+            type: 'text',
+            heading: '2 · The Custom node: height and normal',
+            body: [
+              'One Custom node, GroundBreak_HeightNormal, returns a float4: a normal and a height. It reads the vertex’s world position, the two MPC values, the current time and five scalar parameters — CrossLength, CrossLengthSide, CrackWidth, PlateLift and CrackDepth. In order, it does this:',
+            ],
+            points: [
+              { label: 'Time', detail: 'The crack grows out from the centre over 0.18 s. The slabs rise over 0.22 s on an ease-out-back curve, so they overshoot slightly and settle, which gives the impact some weight.' },
+              { label: 'Cross', detail: 'A local frame at the impact point, built from the direction in ImpactData, splits space into two crossing arms. The back arm is 0.85× the main arm.' },
+              { label: 'Crack', detail: 'Width tapers from the centre to the tips, plus 1D value noise so the edges are jagged instead of straight. Inside, the surface sinks by CrackDepth, also tapering to the tips, with a small pit at the centre.' },
+              { label: 'Slabs', detail: 'Outside the crack, the ground along each side is cut into segments roughly every 55 units. Each one lifts by a random 0.55× to 1.25× of PlateLift, so the slabs come up at different heights like broken paving.' },
+              { label: 'Normals', detail: 'WPO only moves vertices; it does not update the normals used for lighting. The node evaluates the height three times (at the vertex, +6 units in X and +6 in Y) and builds a new normal from the differences. Without this the slabs would move but still be lit like flat ground.' },
+              { label: 'Wiring', detail: 'Alpha → Multiply by (0, 0, 1) → World Position Offset. RGB → transform to tangent space → BlendAngleCorrectedNormals with the floor’s own normal map → Normal.' },
+            ],
+          },
+          {
+            type: 'text',
+            heading: '3 · Why a Material Instance',
+            body: [
+              'Every size is a Scalar Parameter. The parent material holds only the logic, the instance holds only the numbers. Changing a value in the instance does not recompile the shader, so the crack updates live in the viewport while dragging. One material can make different-sized cracks just by adding more instances.',
+              'For tuning, ImpactTime in the MPC can be set to 0 so the crack stays open in the editor without running Simulate. The values in the final shot:',
+            ],
+            points: [
+              { label: 'CrossLength', detail: '460' },
+              { label: 'CrossLengthSide', detail: '380' },
+              { label: 'CrackWidth', detail: '37' },
+              { label: 'PlateLift', detail: '33' },
+              { label: 'CrackDepth', detail: '42' },
+            ],
+          },
+          {
+            type: 'text',
+            heading: '4 · Lining up the particles',
+            body: [
+              'Niagara has no idea what shape the material made, so NS_GroundBreak uses the same numbers as the instance for where rock chunks spawn and where the crack glow and motes sit. That keeps the particles on top of the actual crack.',
+            ],
+          },
+          {
+            type: 'clip',
+            fig: '03a',
+            src: '/rewind/video/crack-params.mp4',
+            poster: '/rewind/video/crack-params-poster.jpg',
+            width: 1920,
+            height: 1080,
+            label: 'MI_GroundBreak parameters changed live in the editor',
+            caption: 'Every crack dimension is a Material Instance parameter, editable live with no shader recompile.',
+          },
+          {
+            type: 'code',
+            summary: 'HLSL · GroundBreak_HeightNormal (Custom node in M_GroundCrack)',
+            language: 'hlsl',
+            code: REWIND_GROUND_HLSL,
+          },
+        ],
+      },
+    ],
+    creditNote:
+      'Claude (Anthropic) assisted with debugging. Concept, design, art direction and the final piece are by Ziye Zhao.',
+    credits: [
+      { label: 'Rewind sound effect', value: '“Magic spells bells” by DreamArtSoundDesigners on Freesound.org (CC0)' },
+      { label: 'Music & sound effects', value: 'Background music and the sounds for the dial appearing, dial shattering, clock hands rewinding, pin hit and execute smash: generated by Claude (Anthropic), using instrument samples from the GeneralUser GS SoundFont by S. Christian Collins' },
+      { label: 'Textures', value: 'Clock face, clock rings, clock hands, shock ring, gold splat, portal fill and flow noise: procedurally generated by Claude (Anthropic)' },
+      { label: 'Animation (Fab)', value: 'Combat Magic Anims · Axe Attack Pack · Ultimate Hit Reaction Animation' },
     ],
     media: [],
   },

@@ -57,11 +57,16 @@ export default function ProjectFeature({ project, index }) {
       {/* Meta strip */}
       {(() => {
         // Any field can be left out of projects.js; the strip re-flows to fit.
-        const meta = [
-          ['Year', project.year],
-          ['Engine', project.engine],
-          ['Role', project.role],
-        ].filter(([, v]) => v)
+        // A project can also give its own `meta` list of { label, value }.
+        const meta = (
+          project.meta
+            ? project.meta.map((m) => [m.label, m.value])
+            : [
+                ['Year', project.year],
+                ['Engine', project.engine],
+                ['Role', project.role],
+              ]
+        ).filter(([, v]) => v)
         return (
           <div className={`project__meta project__meta--${meta.length} reveal`}>
             {meta.map(([label, value]) => (
@@ -81,9 +86,12 @@ export default function ProjectFeature({ project, index }) {
 
       {project.trailer && (
         <div className="project__trailer reveal">
-          <VideoPlayer video={project.trailer} title={`${project.title} trailer`} />
+          <VideoPlayer
+            video={project.trailer}
+            title={`${project.title} ${(project.trailerLabel || 'Trailer').toLowerCase()}`}
+          />
           <p className="project__trailer-caption mono">
-            ▸ Trailer · {project.title}
+            ▸ {project.trailerLabel || 'Trailer'} · {project.title}
           </p>
         </div>
       )}
@@ -173,6 +181,7 @@ export default function ProjectFeature({ project, index }) {
       )}
 
       {/* Systems breakdown — the meat of the case study */}
+      {project.systems && (
       <div className="project__systems reveal">
         <h3 className="project__systems-title">
           <span className="eyebrow">Systems &amp; Decisions</span>
@@ -190,6 +199,7 @@ export default function ProjectFeature({ project, index }) {
           ))}
         </ul>
       </div>
+      )}
 
       {project.roleNote && (
         <div className="project__credits reveal">
@@ -198,9 +208,11 @@ export default function ProjectFeature({ project, index }) {
         </div>
       )}
 
-      {project.credits && (
+      {(project.creditNote || project.credits) && (
         <div className="project__credits reveal">
           <span className="eyebrow">Credits</span>
+          {project.creditNote && <p className="project__role-note project__credit-note">{project.creditNote}</p>}
+          {project.credits && (
           <dl className="project__credits-list">
             {project.credits.map((c) => (
               <div key={c.label} className="project__credit">
@@ -209,6 +221,7 @@ export default function ProjectFeature({ project, index }) {
               </div>
             ))}
           </dl>
+          )}
         </div>
       )}
     </section>
