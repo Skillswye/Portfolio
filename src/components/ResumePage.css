@@ -1,0 +1,198 @@
+/* ============================================
+   Résumé page (/resume): the PDF as a page, plus a download link
+   ============================================ */
+
+.resume {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 10rem 3rem 8rem;
+}
+
+.resume__header {
+  margin-bottom: 4.5rem;
+}
+.resume__header .eyebrow {
+  display: block;
+  margin-bottom: 1.5rem;
+}
+.resume__name {
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-style: italic;
+  color: var(--light);
+  margin-bottom: 1.5rem;
+}
+.resume__contact.mono {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 0;
+  color: var(--bone);
+  letter-spacing: 0.08em;
+  text-transform: none;
+  margin-bottom: 2.25rem;
+}
+.resume__contact > * + *::before {
+  content: '/';
+  margin: 0 0.9rem;
+  color: var(--ash);
+}
+.resume__contact a {
+  color: var(--bone);
+  transition: color 0.25s ease;
+}
+.resume__contact a:hover {
+  color: var(--ember-bright);
+}
+
+/* Same hairline-link language as the homepage "View work" */
+.resume__download {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.9rem 0;
+  border-bottom: 1px solid var(--mist);
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.28em;
+  text-transform: uppercase;
+  color: var(--light);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.resume__download:hover {
+  color: var(--ember-bright);
+  border-bottom-color: var(--ember);
+}
+
+.resume__section {
+  padding-top: 2rem;
+  margin-bottom: 3.5rem;
+  border-top: 1px solid var(--char);
+}
+.resume__label {
+  color: var(--ember);
+  font-size: 0.68rem;
+  letter-spacing: 0.3em;
+  margin-bottom: 2rem;
+}
+
+.resume__entry + .resume__entry {
+  margin-top: 2rem;
+}
+.resume__entry-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.25rem 2rem;
+}
+.resume__entry-title {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 1.55rem;
+  line-height: 1.2;
+  color: var(--light);
+}
+.resume__entry-title a {
+  color: inherit;
+  border-bottom: 1px solid var(--mist);
+  transition: color 0.25s ease, border-color 0.25s ease;
+}
+.resume__entry-title a:hover {
+  color: var(--ember-bright);
+  border-bottom-color: var(--ember);
+}
+.resume__entry-role {
+  font-family: var(--font-body);
+  font-style: normal;
+  font-weight: 300;
+  font-size: 0.95rem;
+  color: var(--bone);
+}
+.resume__entry-when {
+  flex-shrink: 0;
+  color: var(--bone);
+  font-size: 0.68rem;
+  letter-spacing: 0.12em;
+}
+.resume__entry-head--sub {
+  margin-top: 0.3rem;
+}
+.resume__entry-sub {
+  font-size: 0.95rem;
+  color: var(--pale);
+}
+.resume__entry-note {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  color: var(--bone);
+  line-height: 1.6;
+}
+
+.resume__points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+.resume__points li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.65;
+  color: var(--pale);
+}
+.resume__points li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  color: var(--ember);
+  font-size: 0.7rem;
+}
+
+.resume__additional {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+.resume__additional > div {
+  display: grid;
+  grid-template-columns: 11rem 1fr;
+  gap: 0.25rem 1.5rem;
+  align-items: baseline;
+}
+.resume__additional dt {
+  color: var(--bone);
+  font-size: 0.68rem;
+  letter-spacing: 0.15em;
+}
+.resume__additional dd {
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--pale);
+}
+
+@media (max-width: 768px) {
+  .resume {
+    padding: 7rem 1.5rem 5rem;
+  }
+  .resume__header {
+    margin-bottom: 3rem;
+  }
+  .resume__contact {
+    flex-direction: column;
+    gap: 0.45rem;
+  }
+  .resume__contact > * + *::before {
+    content: none;
+  }
+  .resume__entry-head {
+    flex-direction: column;
+  }
+  .resume__entry-title {
+    font-size: 1.35rem;
+  }
+  .resume__additional > div {
+    grid-template-columns: 1fr;
+  }
+}

@@ -2,9 +2,11 @@ import React, { useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { featuredProjects } from '../data/projects.js'
 import ResponsiveImage from './ResponsiveImage.jsx'
+import useDocumentTitle from './useDocumentTitle.js'
 import './WorkIndex.css'
 
 export default function WorkIndex() {
+  useDocumentTitle('Work — Ziye Zhao')
   // Scroll reveal
   useEffect(() => {
     const observer = new IntersectionObserver(

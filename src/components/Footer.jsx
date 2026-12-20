@@ -32,13 +32,13 @@ export default function Footer() {
           <div className="footer__col footer__col--right">
             <span className="mono footer__label">— Colophon —</span>
             <p className="footer__colophon">
-              Designed &amp; built by Jason Zhao · {year}
+              Designed &amp; built by Ziye Zhao · {year}
             </p>
           </div>
         </div>
 
         <div className="footer__bottom">
-          <span className="mono">© {year} Jason Zhao</span>
+          <span className="mono">© {year} Ziye Zhao</span>
           <span className="footer__signal">●</span>
           <span className="mono">All work shown is property of its creator</span>
         </div>

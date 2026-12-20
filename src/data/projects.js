@@ -117,9 +117,27 @@ export const featuredProjects = [
     title: 'Runic Vanguard',
     subtitle: 'Asymmetric Co-op / Spell-Gesture System',
     year: '2026',
-    engine: 'Unreal Engine 5 · Blueprint',
-    role: 'Designer & Developer',
     tagline: 'A vow rendered as mechanics.',
+    homeTag: 'Team of 8 · Gameplay & systems',
+    info: {
+      fields: [
+        { label: 'Team', value: '8 people (GAME 754, SCAD)' },
+        { label: 'When', value: 'Spring 2026, about 10 weeks' },
+        { label: 'My role', value: 'Gameplay programmer and systems designer' },
+        { label: 'Engine', value: 'Unreal Engine 5, Blueprint' },
+      ],
+      listLabel: 'What I built',
+      list: [
+        'About 90% of the game’s programming. Teammates made the art and character models.',
+        'Rune-grid spellcasting with three elements in a counter cycle, each ability with its own tuning values',
+        'A four-phase boss that swaps element and ability set every 25% HP',
+        'Enemy AI (patrol, chase, attack, suicide bomber), wave spawning, room-lock doors, hit reactions, minimap',
+      ],
+    },
+    // The portrait poster stays on the Work cards; on the page the trailer leads.
+    posterOnPage: false,
+    // Portrait poster: keep the title in the homepage's 16:9 thumbnail.
+    thumbFocus: '50% 5%',
     poster: '/runic-vanguard-poster-fallback.jpg',
     posterWebp:
       '/runic-vanguard-poster-600.webp 600w, /runic-vanguard-poster-1200.webp 1200w',
@@ -157,9 +175,22 @@ export const featuredProjects = [
     title: 'Sakura',
     subtitle: 'Niagara project',
     year: '2026',
-    engine: 'Unreal Engine 5 · Niagara',
-    role: 'VFX & Technical Designer',
     tagline: 'The wind is never drawn — only what it moves.',
+    homeTag: 'Solo · Niagara & HLSL',
+    info: {
+      fields: [
+        { label: 'Team', value: 'Solo' },
+        { label: 'When', value: 'Fall 2026' },
+        { label: 'My role', value: 'VFX and technical design' },
+        { label: 'Engine', value: 'Unreal Engine 5, Niagara, HLSL' },
+      ],
+      listLabel: 'What I built',
+      list: [
+        'A custom Scratch Pad module with an HLSL node that switches each petal between falling, grounded, drifting and airborne',
+        'Wind front, vortex, river drift and boat wake, all exposed as live parameters',
+        'The showcase scene and its Sequencer cameras',
+      ],
+    },
     poster: '/sakura-poster-fallback.jpg',
     posterWebp: '/sakura-poster-1200.webp 1200w, /sakura-poster-2000.webp 2000w',
     posterWidth: 2000,
@@ -328,9 +359,22 @@ export const featuredProjects = [
     title: 'USim',
     subtitle: 'Galaxy Civilization Sandbox / Stone Age to Stargates',
     year: '2026',
-    engine: 'Unreal Engine 5.8.4 · C++ & Blueprint',
-    role: 'Designer & Director',
     tagline: 'Worlds that live on their own.',
+    homeTag: 'Design & direction',
+    info: {
+      fields: [
+        { label: 'Team', value: 'Solo design, built with AI (see My Role below)' },
+        { label: 'When', value: 'Nov 2026 – present' },
+        { label: 'My role', value: 'Designer and director' },
+        { label: 'Engine', value: 'Unreal Engine 5.8.4, C++ and Blueprint' },
+      ],
+      listLabel: 'Highlights',
+      list: [
+        'Rules for four species, five planet types, nations, war, disasters and space expansion',
+        'A star system and seven-system cluster that keep simulating when not watched',
+        'Every slider is a share of the planet’s surface, so the editor says what it means',
+      ],
+    },
     poster: '/usim/img/hero-960.jpg',
     posterWebp: '/usim/img/hero-960.webp 960w, /usim/img/hero-1920.webp 1920w',
     posterWidth: 1920,
@@ -644,14 +688,21 @@ export const featuredProjects = [
     title: 'Rewind',
     subtitle: 'Time-Rewind Spell VFX / Unreal Engine 5',
     year: '2026',
-    // Replaces the Year / Engine / Role strip on this page.
-    meta: [
-      { label: 'Role', value: 'Solo project' },
-      { label: 'Course', value: 'GAME 742, SCAD (Fall 2026)' },
-      { label: 'Date', value: 'Nov 2026' },
-      { label: 'Tools', value: 'Unreal Engine 5.8 · Blueprint, Niagara, Material Editor, Sequencer, Movie Render Queue' },
-    ],
+    info: {
+      fields: [
+        { label: 'Team', value: 'Solo' },
+        { label: 'When', value: 'Nov 2026 (GAME 742, SCAD)' },
+        { label: 'Engine', value: 'Unreal Engine 5.8: Blueprint, Niagara, Material Editor, Sequencer' },
+      ],
+      listLabel: 'Highlights',
+      list: [
+        'Spell designed beat by beat: freeze, rewind, pin, execute',
+        'Rewind driven in Blueprint, stepped frame by frame with gold afterimages',
+        'Clock dial timed to the rewind length; ground fissure made in the floor’s material',
+      ],
+    },
     tagline: 'Six seconds, taken back.',
+    homeTag: 'Solo · Spell VFX',
     poster: '/rewind/img/hero-960.jpg',
     posterWebp: '/rewind/img/hero-960.webp 960w, /rewind/img/hero-1920.webp 1920w',
     posterWidth: 1920,

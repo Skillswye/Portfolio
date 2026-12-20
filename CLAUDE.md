@@ -1,4 +1,4 @@
-# Jason Zhao — Portfolio
+# Ziye Zhao — Portfolio
 
 关卡与系统设计师个人作品集。内容重心是**设计意图和系统思维**，不是视觉炫技。
 
@@ -113,7 +113,6 @@ npm run preview  # 本地预览生产构建
 - **CPU 版只给 OBJ 导出用**：`lib/terrain.js`，在 Worker 里按 128 段构建，约 14MB。**改 `surface.glsl.js` 的公式必须同步改 `terrain.js`。** 表面颜色常量只有一份（`palette.js` 的 `SURFACE`），两边共用，验证方法：类地星球导出的 OBJ 应正好有 19 种颜色。气态巨行星不能导出（游戏里它也没有固体表面）。
 - 没有昼夜面：强环境光 + 跟随相机、往左上偏约 30° 的头灯（`scene/Sky.jsx`），Canvas 用 `flat`，游戏里的线性颜色原样显示。不要加太阳光。
 - 帧率封顶约 60–72fps（`Ticker`）：整个地形每个像素都要算一遍，没必要在 319Hz 屏幕上跑满。手机 DPR 封顶 1.5。
-- `projects.js` 里 `year` / `engine` / `role` 都可以省略，信息条会自动按项数排列。
 
 - **`@react-three/fiber` 必须停在 v8、`drei` 停在 v9** —— fiber v9 要求 React 19。three 锁在 0.172（drei 9 发布时对应的版本）。
 - three 只在懒加载 chunk 里：`ProjectFeature` 只能静态引入 `PlanetGeneratorSection.jsx`（不含 three），不要直接 import `PlanetGenerator.jsx`。
@@ -128,7 +127,6 @@ npm run preview  # 本地预览生产构建
 
 - **素材**：`public/rewind/img/<名字>-1920.webp` / `-960.webp` / `-960.jpg`；`public/rewind/video/showcase.mp4`（FX Scene.mp4 去掉片头标题卡和片尾字幕，2.9s → 77.0s，1080p CRF 23、`-g 60`、保留音频）+ `showcase-poster.webp`；`crack-params.mp4` 是 Jason 提供的原文件，直接用。
 - 页面完全由 `projects.js` 的 `chapters` 驱动，复用 USim 的章节组件。为它加的通用能力：
-  - `meta: [{ label, value }]` 替换默认的 Year / Engine / Role 信息条（4 项时最后一列加宽）。
   - `trailerLabel` 改主视频下的说明（默认 "Trailer"）。
   - 单个 clip / still 可以写 `fig: '03a'` 作为子图，不占编号。
   - `{ type: 'code', summary, code }`：默认折叠的源码块（`<details>`）。
@@ -136,6 +134,15 @@ npm run preview  # 本地预览生产构建
 - 页面上的 HLSL 和 `F:\Magic\Content\Material\M_GroundCrack.uasset` 的 Custom 节点逐字一致（已脚本比对），不要手动改格式。
 - **署名（Jason 指定的原话）**：Claude (Anthropic) assisted with debugging. Concept, design, art direction and the final piece are by Ziye Zhao. Claude 只写 debugging（Jason 要求的）。
 - 其他来源列在 `credits`：Freesound 音效（CC0）、Claude 生成的 BGM / 音效（用 GeneralUser GS SoundFont 采样）、Claude 程序化生成的贴图、Fab 的三个动画包。Vefects 的 Zap VFX 地面贴图已被 Jason 换掉，不要列。
+
+## 全站结构（2026-12 第一轮修改，按 Jason 的 site-fixes 文档）
+
+- 网站上的名字一律是 **Ziye Zhao**（不再出现 "Jason Zhao"），导航左上角标记是 "ZZ"。每个路由用 `useDocumentTitle.js` 设 `<title>`：首页 `Ziye Zhao — Systems & Technical Designer`，项目页 `<项目> — Ziye Zhao`，About `About — Ziye Zhao`。
+- 简历有两份：`public/Ziye-Zhao-Resume.pdf`（下载用）和站内页面 `/resume`（`ResumePage.jsx`，内容在 `src/data/resume.js`）。**PDF 更新时 `resume.js` 要跟着逐字改。** 导航、首页的 Resume 都指向 `/resume`，页面上有 Download PDF；About 的 Contact 两个都给。
+- 首页的 Email 按钮是复制邮箱到剪贴板（显示 Copied 2 秒），不是 mailto —— 很多人只用网页邮箱，mailto 点了没反应。
+- **首页**：第一屏是名字 + 两行介绍 + 三个按钮（View work / Resume / Email），太阳系在右侧当背景；下面是 `HomeWork.jsx` 四个项目的网格（桌面两列、手机一列），标签来自 `projects.js` 的 `homeTag`，`thumbFocus` 决定 16:9 缩略图保留海报哪一部分。首页不显示页脚。
+- **项目页**顺序：标题 → `ProjectInfo.jsx` 信息框（`info: { fields, listLabel, list }`）→ 主视频 → logline → 其余正文。Sakura 没有 trailer，它的主视频是状态机图，logline 跟在状态机图后面。Runic Vanguard 的竖版海报设了 `posterOnPage: false`，只出现在卡片上。旧的 Year / Engine / Role 信息条已经删除，`year` 只给 Work 卡片用。
+- **About**：只有一个介绍块（旧的 Statement / Philosophy 组件已删除），内容是介绍、Education、Publication、Contact、Skills、Languages。
 
 ## 无障碍
 

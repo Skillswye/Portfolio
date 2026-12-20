@@ -1,0 +1,76 @@
+/* Project facts box — mono labels, hairline rules, same language as the
+   old Year / Engine / Role strip it replaces. */
+
+.project-info {
+  max-width: 1100px;
+  margin: 0 auto 4rem;
+  padding: 1.75rem 0;
+  border-top: 1px solid var(--char);
+  border-bottom: 1px solid var(--char);
+}
+
+.project-info__fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem 3.5rem;
+}
+
+.project-info__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.project-info__label {
+  display: block;
+  color: var(--ember);
+  font-size: 0.65rem;
+  font-weight: 400;
+  letter-spacing: 0.3em;
+}
+
+.project-info__value {
+  font-size: 0.95rem;
+  color: var(--pale);
+}
+
+.project-info__built {
+  margin-top: 1.75rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--char);
+}
+
+.project-info__list {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.project-info__list li {
+  position: relative;
+  padding-left: 1.25rem;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: var(--pale);
+}
+
+.project-info__list li::before {
+  content: '▸';
+  position: absolute;
+  left: 0;
+  top: 0.1em;
+  color: var(--ember);
+  font-size: 0.7rem;
+}
+
+@media (max-width: 768px) {
+  .project-info__fields {
+    gap: 1.25rem 2rem;
+  }
+  .project-info__field {
+    flex: 1 1 40%;
+  }
+}

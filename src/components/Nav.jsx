@@ -24,7 +24,7 @@ export default function Nav() {
       <div className="nav__inner">
         <button onClick={scrollToTop} className="nav__mark">
           <span className="nav__mark-glyph">▲</span>
-          <span className="nav__mark-text">JZ</span>
+          <span className="nav__mark-text">ZZ</span>
         </button>
         <ul className="nav__links">
           <li><Link to="/">Home</Link></li>
@@ -46,6 +46,7 @@ export default function Nav() {
             </div>
           </li>
           <li><Link to="/about">About</Link></li>
+          <li><Link to="/resume">Resume</Link></li>
         </ul>
       </div>
     </nav>

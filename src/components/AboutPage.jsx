@@ -1,9 +1,10 @@
 import React, { useEffect } from 'react'
-import Philosophy from './Philosophy.jsx'
 import About from './About.jsx'
+import useDocumentTitle from './useDocumentTitle.js'
 import './AboutPage.css'
 
 export default function AboutPage() {
+  useDocumentTitle('About — Ziye Zhao')
   // Scroll to top on mount
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -32,7 +33,6 @@ export default function AboutPage() {
         </h1>
       </header>
 
-      <Philosophy />
       <About />
     </main>
   )

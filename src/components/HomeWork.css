@@ -1,0 +1,86 @@
+/* Project grid under the homepage hero — two columns, one on mobile */
+
+.home-work {
+  padding: 2rem clamp(3rem, 6vw, 10rem) 8rem;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.home-work__eyebrow {
+  display: block;
+  margin-bottom: 2.5rem;
+}
+
+.home-work__grid {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2.5rem 2rem;
+}
+
+.home-work__card {
+  display: block;
+  color: inherit;
+}
+
+.home-work__thumb {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--night);
+  border: 1px solid var(--char);
+}
+
+.home-work__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--focus, 50% 50%);
+  filter: brightness(0.85);
+  transition: filter 0.3s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.home-work__card:hover .home-work__thumb img,
+.home-work__card:focus-visible .home-work__thumb img {
+  filter: brightness(1);
+  transform: scale(1.02);
+}
+
+.home-work__text {
+  padding-top: 1.25rem;
+}
+
+.home-work__title {
+  font-size: 1.9rem;
+  font-style: italic;
+  font-weight: 300;
+  color: var(--light);
+  transition: color 0.25s ease;
+}
+
+.home-work__card:hover .home-work__title {
+  color: var(--ember-bright);
+}
+
+.home-work__line {
+  margin-top: 0.4rem;
+  font-size: 0.95rem;
+  color: var(--pale);
+}
+
+.home-work__tag {
+  display: inline-block;
+  margin-top: 0.9rem;
+  color: var(--ember);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+}
+
+@media (max-width: 1024px) {
+  .home-work { padding: 2rem 3rem 6rem; }
+}
+
+@media (max-width: 768px) {
+  .home-work { padding: 1rem 1.5rem 5rem; }
+  .home-work__grid { grid-template-columns: 1fr; gap: 2.5rem; }
+}

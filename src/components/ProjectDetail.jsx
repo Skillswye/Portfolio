@@ -2,6 +2,7 @@ import React, { useEffect } from 'react'
 import { useParams, Link, useNavigate, Navigate } from 'react-router-dom'
 import { featuredProjects } from '../data/projects.js'
 import ProjectFeature from './ProjectFeature.jsx'
+import useDocumentTitle from './useDocumentTitle.js'
 import './ProjectDetail.css'
 
 export default function ProjectDetail() {
@@ -13,6 +14,7 @@ export default function ProjectDetail() {
   const project = featuredProjects[projectIndex]
   // A renamed project keeps its old URL as an alias (projects.js `aliases`).
   const renamed = project ? null : featuredProjects.find((p) => p.aliases?.includes(projectId))
+  useDocumentTitle(project ? `${project.title} — Ziye Zhao` : 'Project not found — Ziye Zhao')
 
   // Scroll to top when project changes
   useEffect(() => {

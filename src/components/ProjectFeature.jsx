@@ -8,10 +8,17 @@ import PetalStateMachine from './PetalStateMachine.jsx'
 import VideoPlayer from './VideoPlayer.jsx'
 import PlanetGeneratorSection from './planet/PlanetGeneratorSection.jsx'
 import ProjectChapters from './ProjectChapters.jsx'
+import ProjectInfo from './ProjectInfo.jsx'
 import './ProjectFeature.css'
 
 export default function ProjectFeature({ project, index }) {
   const isEven = index % 2 === 0
+
+  const logline = (
+    <div className="project__logline-wrap reveal">
+      <p className="project__logline">{project.logline}</p>
+    </div>
+  )
 
   return (
     <section id={project.id} className={`project ${isEven ? 'project--even' : 'project--odd'}`}>
@@ -22,7 +29,7 @@ export default function ProjectFeature({ project, index }) {
         <span className="project__divider-line" />
       </div>
 
-      {project.poster && (
+      {project.poster && project.posterOnPage !== false && (
         <div
           className={`project__poster reveal ${
             project.posterWidth > project.posterHeight ? 'project__poster--wide' : ''
@@ -54,36 +61,10 @@ export default function ProjectFeature({ project, index }) {
         </div>
       </header>
 
-      {/* Meta strip */}
-      {(() => {
-        // Any field can be left out of projects.js; the strip re-flows to fit.
-        // A project can also give its own `meta` list of { label, value }.
-        const meta = (
-          project.meta
-            ? project.meta.map((m) => [m.label, m.value])
-            : [
-                ['Year', project.year],
-                ['Engine', project.engine],
-                ['Role', project.role],
-              ]
-        ).filter(([, v]) => v)
-        return (
-          <div className={`project__meta project__meta--${meta.length} reveal`}>
-            {meta.map(([label, value]) => (
-              <div className="project__meta-item" key={label}>
-                <span className="mono project__meta-label">{label}</span>
-                <span className="project__meta-value">{value}</span>
-              </div>
-            ))}
-          </div>
-        )
-      })()}
+      {/* Facts box — directly under the title, replaces the old meta strip */}
+      <ProjectInfo info={project.info} />
 
-      {/* Logline */}
-      <div className="project__logline-wrap reveal">
-        <p className="project__logline">{project.logline}</p>
-      </div>
-
+      {/* Main video right after the box */}
       {project.trailer && (
         <div className="project__trailer reveal">
           <VideoPlayer
@@ -96,9 +77,12 @@ export default function ProjectFeature({ project, index }) {
         </div>
       )}
 
+      {project.trailer && logline}
+
       {project.chapters && <ProjectChapters chapters={project.chapters} />}
 
       {project.petalStateMachine && <PetalStateMachine figure={project.petalStateMachine} />}
+      {!project.trailer && logline}
       {/* Chapters that follow a custom figure; numbering picks up after it. */}
       {project.chaptersAfter && (
         <ProjectChapters chapters={project.chaptersAfter.chapters} figStart={project.chaptersAfter.figStart} />

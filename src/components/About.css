@@ -119,11 +119,20 @@
   letter-spacing: 0.2em;
 }
 
+.about__contact-pair {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.7rem;
+}
+.about__contact-pair > .mono {
+  color: var(--ash);
+}
 .about__contact a,
 .about__contact span:not(.about__contact-tag):not(.mono) {
   color: var(--pale);
   font-size: 0.9rem;
-  word-break: break-all;
+  overflow-wrap: anywhere;
 }
 
 .about__tools li {
@@ -146,6 +155,46 @@
 .about__tool-status {
   color: var(--bone);
   font-style: italic;
+}
+
+/* Education / publication cards under the intro */
+.about__card--wide {
+  max-width: 580px;
+  margin-top: 1.5rem;
+}
+
+.about__entries {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.about__entries li {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.about__entry-title {
+  color: var(--light);
+  font-size: 0.95rem;
+}
+
+.about__entry-detail {
+  color: var(--pale);
+  font-size: 0.9rem;
+  line-height: 1.6;
+}
+
+.about__entry-detail em {
+  font-style: italic;
+}
+
+.about__entry-when {
+  color: var(--bone);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
 }
 
 @media (max-width: 900px) {
