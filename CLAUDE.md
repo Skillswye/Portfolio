@@ -21,6 +21,15 @@ npm run preview  # 本地预览生产构建
 不要：企业模板感、圆角卡片堆叠、亮色背景、渐变按钮、emoji 当图标（用 SVG）。
 不要：横向滚动叙事 —— 移动端体验和无障碍成本都太高。
 
+## 文案
+
+朴素、具体、带数值，读起来像一个做事的策划写的（Jason 2026-12 的要求，以 Sakura 和 Rewind 的正文为样板）。
+
+- 不写修辞标语和比喻（旧的 "A vow rendered as mechanics"、"Failure is the curriculum"、"The shape of attention" 都删了）。标题和 tagline 直接说是什么、有多少："A 3×3 rune grid, six spells and a four-phase boss."
+- 数字只用有出处的（页面正文、简历、游戏源码），不要为了"具体"编数字；拿不准就不写数字。
+- tagline 不再加引号。
+- 署名和 credits 的措辞是 Jason 定的，不在这条规则的改写范围内。
+
 ## 颜色
 
 只用 `src/styles/global.css` 里的 CSS 变量，**禁止在组件里硬编码 hex**。
@@ -36,6 +45,7 @@ npm run preview  # 本地预览生产构建
 | 主强调色 | `--ember` | `#c9893f` |
 | 强调高亮 | `--ember-bright` | `#e6a55a` |
 | 冷色副强调 | `--signal` | `#4a7a9e` |
+| RV 元素色（只给图表和圆点） | `--fire` `--water` `--wood` | 5.82 / 6.79 / 6.91:1 |
 
 ### 对比度红线
 
@@ -49,6 +59,8 @@ npm run preview  # 本地预览生产构建
 - 展示标题 `--font-display` → Cormorant Garamond
 - 正文 `--font-body` → Inter Tight
 - 技术标注/eyebrow `--font-mono` → JetBrains Mono
+
+**数字一律用等高数字（lining figures）**：Cormorant Garamond 默认是旧式数字，3、4、5、7、9 会比字母下沉一截（"3×3"、"2026" 很不协调，Jason 指出过）。`global.css` 的 `body` 设了 `font-variant-numeric: lining-nums`，表单控件 `inherit`。不要在任何地方改回 `oldstyle-nums`；需要等宽数字时写 `tabular-nums lining-nums`，不要只写 `tabular-nums`（会覆盖掉 lining）。
 
 三者已在 `index.html` 预连接并引入。**不要再加新字体** —— 每多一个都是一次阻塞渲染的网络请求。
 
@@ -84,6 +96,14 @@ npm run preview  # 本地预览生产构建
 - 编码：H.264 MP4 + AAC，`-movflags +faststart`（否则要下完才能播 / 跳转），需要点击跳转的视频加 `-g 60`（2 秒一个关键帧）。
 - **单个视频不超过 50MB**（GitHub 超 50MB 警告、超 100MB 拒收）。1080p 用 `-crf 23~24 -preset slow` 通常够。
 - 每个视频配一张 `-poster.webp` 封面（从视频里截帧），路径和尺寸写在 `projects.js`。
+
+## 项目 01：Runic Vanguard（`/work/runic-vanguard`）
+
+- 页面上所有数值（9 个法术的路径 / 消耗 / 效果、伤害公式、敌人血量和防御、波次编辑器的初始数据、Boss 调参和攻击表、两个录像）都在 `src/data/runicVanguard.js`，组件只负责画。数值来自游戏 Blueprint（Jason 的 rv-numbers 文档，2026-12），**不要自己改或编数**。
+- 图号：01 法术网格（01a 网格实机片段）→ 02 Boss → 03 Numbers and balance（`RVNumbers.jsx`：03a 元素循环、03b 伤害计算器、03c Boss 调参）→ 04 巡逻 AI → 05 波次生成（`WaveDesigner.jsx` 在这一节里）。
+- 法术识别：先精确匹配；不行就去掉「笔画经过的中间格」（6 → 0 会经过 3）再匹配；Judgement 接受任意走满 9 格的路径。
+- 波次编辑器的数据结构和刷怪器的 Details 面板一致（波次 → 条目：敌人 / 数量 / 属性 → Delay；不模拟巡逻，所以没有 PatrolTag 一栏，Jason 要求删掉的），但**界面用网站自己的风格**，不要做成 UE 面板的样子（Jason 否掉过）。可以加减波次和条目，只有一个房间，不要 Room A–E 预设。统计数字用 Inter Tight 等高数字，不用 Cormorant（它的数字是旧式数字，和界面不协调）。初始数据 = 页面上那张 Details 面板截图。刷怪点是触发框里随机选的，不是事先配好的。
+- `gridClip.enabled` 为 false 时不渲染网格片段。片段在 `public/runic-vanguard/video/grid-cast.mp4`：从录屏里裁掉 Windows 任务栏、窗口标题栏和结尾切回编辑器的部分，5 秒，1080p30、CRF 26、无音轨、`-g 60`。
 
 ## 项目 02：Sakura（`/work/sakura`）
 

@@ -4,6 +4,7 @@ import SpellAnatomy from './SpellAnatomy.jsx'
 import BossLoop from './BossLoop.jsx'
 import PatrolAI from './PatrolAI.jsx'
 import WaveSpawner from './WaveSpawner.jsx'
+import RVNumbers from './RVNumbers.jsx'
 import PetalStateMachine from './PetalStateMachine.jsx'
 import VideoPlayer from './VideoPlayer.jsx'
 import PlanetGeneratorSection from './planet/PlanetGeneratorSection.jsx'
@@ -50,7 +51,7 @@ export default function ProjectFeature({ project, index }) {
         <div className="project__title-wrap">
           {project.subtitle && <span className="eyebrow">{project.subtitle}</span>}
           <h2 className="project__title display">{project.title}</h2>
-          <p className="project__tagline">"{project.tagline}"</p>
+          <p className="project__tagline">{project.tagline}</p>
         </div>
       </header>
 
@@ -84,6 +85,7 @@ export default function ProjectFeature({ project, index }) {
       )}
       {project.showSpellAnatomy && <SpellAnatomy />}
       {project.showBossLoop && <BossLoop video={project.bossLoopVideo} />}
+      {project.showNumbers && <RVNumbers />}
       {project.showPatrolAI && <PatrolAI />}
       {project.showWaveSpawner && <WaveSpawner />}
       {project.showPlanetGenerator && <PlanetGeneratorSection />}

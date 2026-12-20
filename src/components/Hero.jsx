@@ -23,8 +23,8 @@ export default function Hero() {
         </h1>
 
         <div className="hero__intro">
-          <p className="hero__role">Systems &amp; technical designer. Unreal Engine 5, Blueprint and C++.</p>
-          <p className="hero__status mono">M.A. Game Development, SCAD, March 2027. Open to full-time roles.</p>
+          <p className="hero__role">Systems &amp; technical designer.<br />Unreal Engine 5, Blueprint and C++.</p>
+          <p className="hero__status mono">M.A. Game Development, SCAD, March 2027.<br />Open to full-time roles.</p>
         </div>
 
         <div className="hero__actions">

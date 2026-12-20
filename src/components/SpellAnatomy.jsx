@@ -1,4 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
+import LoopClip from './LoopClip.jsx'
+import { spells, gridNote, gridClip } from '../data/runicVanguard.js'
 import './SpellAnatomy.css'
 
 const Mini = ({ active = [], path = [], highlight = null }) => {
@@ -40,55 +42,35 @@ const Mini = ({ active = [], path = [], highlight = null }) => {
   )
 }
 
-const spells = [
-  {
-    name: 'Sanctum of Aurelion',
-    sub: 'Heal',
-    meta: '2 dots · lowest risk',
-    pattern: [0, 1],
-    highlight: 0,
-  },
-  {
-    name: 'Way of Flame',
-    sub: 'Elemental · Fire',
-    meta: '3 dots · mid risk',
-    pattern: [1, 2, 5],
-    highlight: 1,
-  },
-  {
-    name: 'Way of Water',
-    sub: 'Elemental · Water',
-    meta: '3 dots · mid risk',
-    pattern: [3, 4, 0],
-    highlight: 3,
-  },
-  {
-    name: 'Hand of Chronos',
-    sub: 'Time control · straight',
-    meta: '3 dots · high risk',
-    pattern: [1, 4, 7],
-    highlight: 1,
-  },
-  {
-    name: 'BreakDown',
-    sub: 'Debuff · bleeding',
-    meta: '3 dots · high risk',
-    pattern: [5, 6, 8],
-    highlight: 5,
-  },
-  {
-    name: 'Judgement',
-    sub: 'Ultimate · full traversal',
-    meta: '9 dots · maximum risk',
-    pattern: [0, 1, 2, 5, 4, 3, 6, 7, 8],
-    highlight: 0,
-  },
-]
-
 // Helper — compare two patterns
 const patternsMatch = (a, b) => {
   if (a.length !== b.length) return false
   return a.every((v, i) => v === b[i])
+}
+
+const CELL = (i) => [i % 3, Math.floor(i / 3)]
+
+// A stroke between two cells passes over the cell halfway between them
+// (6 → 0 crosses 3). Drop those pass-through cells so a long stroke reads as
+// the two cells it joins.
+const collapsePassThrough = (path) =>
+  path.filter((cell, i) => {
+    if (i === 0 || i === path.length - 1) return true
+    const [ax, ay] = CELL(path[i - 1])
+    const [bx, by] = CELL(path[i + 1])
+    const [cx, cy] = CELL(cell)
+    return !((ax + bx) / 2 === cx && (ay + by) / 2 === cy)
+  })
+
+// Exact match first (so 1 → 4 → 7 stays Hand of Chronos), then the path with
+// pass-through cells removed, then any path through all nine cells.
+const matchSpell = (drawn) => {
+  let i = spells.findIndex((s) => patternsMatch(s.path, drawn))
+  if (i >= 0) return i
+  const collapsed = collapsePassThrough(drawn)
+  i = spells.findIndex((s) => patternsMatch(s.path, collapsed))
+  if (i >= 0) return i
+  return drawn.length === 9 ? spells.findIndex((s) => s.anyFullPath) : -1
 }
 
 export default function SpellAnatomy() {
@@ -177,7 +159,7 @@ export default function SpellAnatomy() {
     }
 
     // Check against spell library (strict match)
-    const matchIdx = spells.findIndex((s) => patternsMatch(s.pattern, drawnPath))
+    const matchIdx = matchSpell(drawnPath)
     if (matchIdx >= 0) {
       setResultState('success')
       setMatchedSpellIndex(matchIdx)
@@ -227,7 +209,7 @@ export default function SpellAnatomy() {
       <header className="spell__header">
         <span className="eyebrow">Fig. 01 / Spell Gesture Anatomy</span>
         <h3 className="spell__title display">
-          A language drawn under fire.
+          Nine spells on a 3×3 grid.
         </h3>
       </header>
 
@@ -283,6 +265,7 @@ export default function SpellAnatomy() {
           <span className="mono spell__try-hint">
             ▸ Try drawing a pattern
           </span>
+          <p className="spell__grid-note">{gridNote}</p>
         </div>
 
         {/* Right: pattern cards */}
@@ -294,25 +277,34 @@ export default function SpellAnatomy() {
                 pulseSpellIndex === i ? 'spell__card--pulse' : ''
               }`}
             >
-              <Mini
-                active={s.pattern}
-                path={s.pattern}
-                highlight={s.highlight}
-              />
+              <Mini active={s.path} path={s.path} highlight={s.path[0]} />
               <div className="spell__card-text">
                 <h4 className="spell__card-name">{s.name}</h4>
                 <span className="mono spell__card-sub">{s.sub}</span>
-                <span className="mono spell__card-meta">{s.meta}</span>
+                <span className="mono spell__card-cost">{s.cost}</span>
+                <p className="spell__card-effect">{s.effect}</p>
               </div>
             </article>
           ))}
         </div>
       </div>
 
+      {gridClip.enabled && (
+        <figure className="spell__clip">
+          <LoopClip
+            src={gridClip.src}
+            poster={gridClip.poster}
+            width={gridClip.width}
+            height={gridClip.height}
+            label={gridClip.caption}
+          />
+          <figcaption className="spell__clip-caption mono">Fig. 01a · {gridClip.caption}</figcaption>
+        </figure>
+      )}
+
       <blockquote className="spell__quote">
-        Every spell is a sentence the player writes in real time. The grid is the
-        alphabet. The pattern is the grammar. The rune charge is the cost — paid
-        before the meaning is known.
+        Each spell is a path through the nine dots, matched against a DataTable of
+        patterns. Every spell costs one rune charge, whatever the length of its path.
       </blockquote>
     </section>
   )

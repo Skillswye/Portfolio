@@ -31,11 +31,12 @@ export default function WorkIndex() {
       <header className="work__header">
         <span className="eyebrow">The Work</span>
         <h1 className="work__title display">
-          Systems, drawn out.
+          2026 Projects
         </h1>
         <p className="work__intro">
-          A growing collection of game projects — each one a study in how rules
-          become experience. Some are complete; others are quietly in progress.
+          A team action game, two VFX pieces and a galaxy
+          simulation game, all in Unreal Engine 5. Each page lists what I built
+          and how it works.
         </p>
       </header>
 
@@ -85,7 +86,7 @@ export default function WorkIndex() {
               {project.subtitle && (
                 <span className="mono work__card-subtitle">{project.subtitle}</span>
               )}
-              <p className="work__card-tagline">"{project.tagline}"</p>
+              <p className="work__card-tagline">{project.tagline}</p>
               <span className="work__card-enter mono">
                 View project
                 <svg width="24" height="8" viewBox="0 0 24 8" fill="none">

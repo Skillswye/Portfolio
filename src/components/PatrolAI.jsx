@@ -6,9 +6,9 @@ export default function PatrolAI() {
   return (
     <section className="patrol reveal">
       <header className="patrol__header">
-        <span className="eyebrow">Fig. 03 / Patrol AI · State Machine</span>
+        <span className="eyebrow">Fig. 04 / Patrol AI · State Machine</span>
         <h3 className="patrol__title display">
-          The shape of attention.
+          Patrol, chase, attack: a 120° cone at 800 units.
         </h3>
       </header>
 
@@ -79,7 +79,7 @@ export default function PatrolAI() {
             <rect x="0" y="0" width="260" height="80" rx="4" className="patrol__node-dim" />
             <text x="16" y="26" className="patrol__variant-eyebrow">VARIANT · SUICIDE BOMBER</text>
             <text x="16" y="50" className="patrol__variant-text">Sees player → charge → detonate.</text>
-            <text x="16" y="68" className="patrol__variant-sub">One-shot. No chase, no negotiation.</text>
+            <text x="16" y="68" className="patrol__variant-sub">One-shot. No chase state.</text>
           </g>
         </svg>
       </div>
@@ -97,7 +97,7 @@ export default function PatrolAI() {
           />
         </div>
         <figcaption className="patrol__debug-caption mono">
-          Fig. 03a · Live AI Perception debug · 120° sight cone · 800 unit range
+          Fig. 04a · Live AI Perception debug · 120° sight cone · 800 unit range
         </figcaption>
       </figure>
 

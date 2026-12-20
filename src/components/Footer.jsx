@@ -16,7 +16,7 @@ export default function Footer() {
           <div className="footer__col">
             <span className="mono footer__label">— Index —</span>
             <p className="footer__quote">
-              "The architecture itself remembers."
+              Systems &amp; technical design · Unreal Engine 5
             </p>
           </div>
 

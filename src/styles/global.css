@@ -25,6 +25,12 @@
   --signal: #4a7a9e;
   --signal-dim: #2c4a60;
 
+  /* Runic Vanguard elements (diagrams and dots only). Contrast on --void:
+     fire 5.82, water 6.79, wood 6.91 — all pass AA for text. */
+  --fire: #d0704f;
+  --water: #6a9cc0;
+  --wood: #7aa364;
+
   /* Typography */
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-body: 'Inter Tight', -apple-system, sans-serif;
@@ -58,12 +64,23 @@ body {
   color: var(--pale);
   font-weight: 300;
   line-height: 1.6;
+  /* Lining figures everywhere: Cormorant Garamond defaults to old-style
+     figures, which drop below the baseline next to capitals (3×3, 2026). */
+  font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
 }
 
 /* Axis cursor — hide the OS cursor everywhere while the custom crosshair is active */
+/* Form controls reset font properties in the UA stylesheet; keep the figures. */
+button,
+input,
+select,
+textarea {
+  font-variant-numeric: inherit;
+}
+
 html.axis-cursor-active,
 html.axis-cursor-active * {
   cursor: none !important;
@@ -306,6 +323,11 @@ html.keyboard-nav * {
   /* Failed-spell shake in the Runic Vanguard demo */
   .spell__big-dot--fail {
     animation: none !important;
+  }
+
+  /* Wave designer enemy dots: fade in without the scale-up */
+  .wd__dot {
+    animation-name: fade-in !important;
   }
 
   /* Film grain and vignette stay: they are still textures, not motion. */

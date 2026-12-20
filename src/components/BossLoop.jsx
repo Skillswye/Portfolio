@@ -8,9 +8,9 @@ const phases = [
     name: 'Ignition',
     element: 'Fire',
     mechanic: '360° fire wave · twice',
-    role: 'Teaching the read',
+    role: 'Find the gap',
     intent:
-      'Symmetrical attacks are the purest spatial test. No punishment chain, no accumulating risk — only whether the player can find the gap before the wave arrives.',
+      'Two symmetrical 360° fire waves, each with a gap. Nothing carries over from one attack to the next: the player only has to find the gap and stand in it.',
     timestamp: '00:10',
     startSec: 10,
   },
@@ -21,7 +21,7 @@ const phases = [
     mechanic: 'Stun slam → rectangular spikes',
     role: 'Delayed punishment',
     intent:
-      'The stun strips agency; the death zone falls after. Two attacks, one sentence — Phase 2 teaches the player that consequence can arrive on a delay.',
+      'A slam stuns the player, then rectangular spike zones drop where they stand. The damage comes after the stun, so the player has to plan one attack ahead.',
     timestamp: '00:18',
     startSec: 18,
   },
@@ -29,10 +29,10 @@ const phases = [
     id: 3,
     name: 'Bloom',
     element: 'Wood',
-    mechanic: '3× curse circles · stack debt → thorns',
+    mechanic: '3× curse circles · curse stacks → thorns',
     role: 'Risk economy',
     intent:
-      'Curse stacks are debt the player chooses to take. Standing in the red circle buys positioning, but the bill comes due — thorns at the player’s feet collect what was owed.',
+      'Three curse circles. Standing in one gives better position but adds a curse stack; the stacks later turn into thorns under the player’s feet.',
     timestamp: '00:30',
     startSec: 30,
   },
@@ -41,9 +41,9 @@ const phases = [
     name: 'Confluence',
     element: 'All',
     mechanic: 'Full-screen AOE + cover walls + phase 1-3 loop',
-    role: 'Final exam',
+    role: 'Phases 1–3 again',
     intent:
-      'The walls are the boss’s only gift — held back until the player has earned them. The full-screen AOE teaches the tool, then every prior phase replays. Not a test of reflexes; a test of memory.',
+      'A full-screen AOE that only the cover walls block. The walls appear for the first time here; after the AOE, phases 1–3 replay in order.',
     timestamp: '00:52',
     startSec: 52,
   },
@@ -67,7 +67,7 @@ export default function BossLoop({ video }) {
       <header className="boss__header">
         <span className="eyebrow">Fig. 02 / Boss Encounter Loop</span>
         <h3 className="boss__title display">
-          A teacher across four lessons.
+          Four phases, one every 25% HP.
         </h3>
       </header>
 
@@ -110,9 +110,9 @@ export default function BossLoop({ video }) {
       </div>
 
       <blockquote className="boss__quote">
-        Each phase rewrites the grammar of the last. What worked in Ignition
-        fails in Undertow; what felt safe in Bloom becomes the trap in
-        Confluence. Failure is the curriculum.
+        The phase changes at 75%, 50% and 25% HP, and each phase brings a new
+        element and attack set, so a dodge that worked in one phase does not
+        work in the next. Phase 4 adds the cover walls and replays phases 1–3.
       </blockquote>
     </section>
   )

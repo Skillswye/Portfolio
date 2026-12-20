@@ -1,0 +1,502 @@
+/* ============================================
+   Wave designer (same data as the spawner's Details panel)
+   ============================================ */
+
+.wd {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 340px);
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ---------- Editor ---------- */
+
+.wd__editor {
+  min-width: 0;
+}
+
+.wd__editor-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--ash);
+}
+
+.wd__label {
+  color: var(--bone);
+  font-size: 0.62rem;
+  letter-spacing: 0.25em;
+}
+
+.wd__label--dim {
+  letter-spacing: 0.15em;
+}
+
+.wd__waves {
+  list-style: none;
+}
+
+.wd__wave {
+  position: relative;
+  padding: 1.1rem 0 1rem 1rem;
+  border-bottom: 1px solid var(--char);
+  transition: background 0.2s ease;
+}
+
+/* The wave shown in the room gets an amber rule on the left */
+.wd__wave::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 1.1rem;
+  bottom: 1rem;
+  width: 1px;
+  background: var(--char);
+  transition: background 0.2s ease;
+}
+
+.wd__wave.is-shown::before {
+  background: var(--ember);
+}
+
+.wd__wave-head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.6rem;
+}
+
+.wd__wave-name {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pale);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  transition: color 0.2s ease;
+}
+
+.wd__wave.is-shown .wd__wave-name {
+  color: var(--ember-bright);
+}
+
+.wd__wave-sum {
+  flex: 1 1 auto;
+  min-width: 0;
+  color: var(--bone);
+  font-size: 0.6rem;
+  letter-spacing: 0.15em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.wd__wave-tools {
+  display: inline-flex;
+  flex: none;
+}
+
+.wd__entries {
+  list-style: none;
+}
+
+.wd__entry {
+  display: grid;
+  grid-template-columns: minmax(0, 10rem) auto auto minmax(0, 1fr) 32px;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 0.4rem 0;
+}
+
+.wd__type {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-width: 0;
+}
+
+.wd__type select {
+  min-width: 0;
+  width: 100%;
+  max-width: 11rem;
+  height: 34px;
+  padding: 0 1.4rem 0 0;
+  border: 0;
+  border-bottom: 1px solid var(--ash);
+  border-radius: 0;
+  background: transparent
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 10'%3E%3Cpath d='M2 3.5 5 6.5 8 3.5' fill='none' stroke='%238a8a92' stroke-width='1.2'/%3E%3C/svg%3E")
+    no-repeat right 0.2rem center / 10px;
+  color: var(--light);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.wd__type select:hover {
+  border-bottom-color: var(--ember-deep);
+}
+
+.wd__type select option {
+  background: var(--night);
+  color: var(--pale);
+}
+
+.wd__shape {
+  width: 13px;
+  height: 13px;
+  flex: none;
+}
+
+/* Stepper: − value + on a hairline */
+.wd__stepper {
+  display: inline-flex;
+  align-items: center;
+  height: 34px;
+  border: 1px solid var(--char);
+}
+
+.wd__stepper button {
+  width: 30px;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  font-size: 0.95rem;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.wd__stepper button:hover:not(:disabled) {
+  color: var(--ember-bright);
+  background: var(--ember-glow);
+}
+
+.wd__stepper button:disabled {
+  color: var(--ash);
+  cursor: default;
+}
+
+.wd__stepper-value {
+  min-width: 3.4rem;
+  text-align: center;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  color: var(--light);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+/* Element: four swatches, the chosen one ringed */
+.wd__elements {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.wd__element {
+  position: relative;
+  width: 26px;
+  height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.wd__element::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--el);
+  opacity: 0.45;
+  transition: opacity 0.15s ease, box-shadow 0.15s ease;
+}
+
+.wd__element--none::before {
+  background: none;
+  border: 1px solid var(--bone);
+}
+
+.wd__element:hover::before {
+  opacity: 0.8;
+}
+
+.wd__element.is-on::before {
+  opacity: 1;
+  box-shadow: 0 0 0 3px var(--void), 0 0 0 4px var(--el);
+}
+
+.wd__icon {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--bone);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: color 0.15s ease;
+}
+
+.wd__icon svg {
+  width: 15px;
+  height: 15px;
+}
+
+.wd__icon:hover:not(:disabled) {
+  color: var(--ember-bright);
+}
+
+.wd__icon:disabled {
+  color: var(--ash);
+  cursor: default;
+}
+
+.wd__wave-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.5rem;
+}
+
+.wd__delay {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.wd__add {
+  min-height: 34px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ember);
+  font-size: 0.65rem;
+  letter-spacing: 0.22em;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.wd__add:hover:not(:disabled) {
+  color: var(--ember-bright);
+}
+
+.wd__add:disabled {
+  color: var(--ash);
+  cursor: default;
+}
+
+.wd__add--wave {
+  margin-top: 0.75rem;
+  min-height: 40px;
+}
+
+/* ---------- Room ---------- */
+
+.wd__room-col {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.wd__room {
+  border: 1px solid var(--char);
+  background: var(--void);
+}
+
+.wd__room-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.wd__room-svg text {
+  pointer-events: none;
+}
+
+.wd__room-wall {
+  fill: none;
+  stroke: var(--ash);
+  stroke-width: 1.5;
+}
+
+.wd__room-trigger {
+  fill: rgba(201, 137, 63, 0.04);
+  stroke: var(--ember-deep);
+  stroke-width: 0.8;
+  stroke-dasharray: 4 3;
+}
+
+.wd__room-door {
+  fill: var(--void);
+  stroke: var(--bone);
+  stroke-width: 0.8;
+}
+
+.wd__room-label {
+  font-family: var(--font-mono);
+  font-size: 9px;
+  letter-spacing: 0.2em;
+  fill: var(--bone);
+}
+
+.wd__room-count {
+  font-family: var(--font-mono);
+  font-size: 28px;
+  fill: var(--bone);
+}
+
+.wd__dot {
+  animation: wd-pop 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.wd__dot.is-cleared {
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+@keyframes wd-pop {
+  from { opacity: 0; transform: scale(0.2); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+.wd__room-bar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.wd__status {
+  color: var(--pale);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+}
+
+.wd__play {
+  min-height: 40px;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--ember);
+  background: transparent;
+  color: var(--ember-bright);
+  font-size: 0.7rem;
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.wd__play:hover:not(:disabled) {
+  background: var(--ember-glow);
+}
+
+.wd__play:disabled {
+  border-color: var(--ash);
+  color: var(--bone);
+  cursor: default;
+}
+
+.wd__legend {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem 0.75rem;
+  color: var(--bone);
+  font-size: 0.55rem;
+  letter-spacing: 0.12em;
+}
+
+.wd__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.wd__swatch {
+  width: 10px;
+  height: 10px;
+  flex: none;
+}
+
+.wd__stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+.wd__stats dt {
+  color: var(--bone);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  margin-bottom: 0.35rem;
+}
+
+.wd__stats dd {
+  font-family: var(--font-body);
+  font-weight: 300;
+  font-size: 1.6rem;
+  line-height: 1;
+  color: var(--light);
+  font-variant-numeric: tabular-nums lining-nums;
+}
+
+@media (max-width: 900px) {
+  .wd {
+    grid-template-columns: 1fr;
+  }
+  .wd__room-col {
+    max-width: 420px;
+    width: 100%;
+    margin: 0 auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .wd__wave {
+    padding-left: 0.75rem;
+  }
+  /* Entry on two lines: enemy + remove, then count, element, patrol tag */
+  .wd__entry {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'type type remove'
+      'count element element';
+    gap: 0.35rem 0.75rem;
+    padding: 0.6rem 0;
+    border-top: 1px solid var(--char);
+  }
+  .wd__entry:first-child {
+    border-top: 0;
+  }
+  .wd__type { grid-area: type; }
+  .wd__stepper { grid-area: count; }
+  .wd__elements { grid-area: element; }
+  .wd__entry > .wd__icon { grid-area: remove; justify-self: end; }
+  .wd__wave-foot .wd__stepper { grid-area: auto; }
+  .wd__stepper-value {
+    min-width: 2.8rem;
+  }
+  .wd__element {
+    width: 24px;
+  }
+  /* iOS zooms into inputs under 16px */
+  .wd__type select {
+    font-size: 16px;
+  }
+}

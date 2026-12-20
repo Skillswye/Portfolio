@@ -82,7 +82,7 @@
   display: grid;
   grid-template-columns: 60px 1fr;
   gap: 1.5rem;
-  align-items: center;
+  align-items: start;
   padding: 1.25rem;
   border: 1px solid var(--char);
   background: rgba(20, 20, 26, 0.3);
@@ -152,10 +152,41 @@
   letter-spacing: 0.2em;
 }
 
-.spell__card-meta {
-  color: var(--mist);
+.spell__card-cost {
+  color: var(--ember-bright);
   font-size: 0.6rem;
   letter-spacing: 0.2em;
+  margin-top: 0.35rem;
+}
+
+.spell__card-effect {
+  color: var(--pale);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  margin-top: 0.15rem;
+}
+
+/* Under the grid demo */
+.spell__grid-note {
+  max-width: 240px;
+  color: var(--bone);
+  font-size: 0.8rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+/* Gameplay clip under the grid demo */
+.spell__clip {
+  max-width: 1000px;
+  margin: 0 auto 4rem;
+}
+
+.spell__clip-caption {
+  margin-top: 1rem;
+  color: var(--bone);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  text-align: center;
 }
 
 /* Quote */

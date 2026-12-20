@@ -117,7 +117,7 @@ export const featuredProjects = [
     title: 'Runic Vanguard',
     subtitle: 'Asymmetric Co-op / Spell-Gesture System',
     year: '2026',
-    tagline: 'A vow rendered as mechanics.',
+    tagline: 'A 3×3 rune grid, nine spells and a four-phase boss.',
     info: {
       fields: [
         { label: 'Team', value: '8 people (GAME 754, SCAD)' },
@@ -154,6 +154,8 @@ export const featuredProjects = [
     },
     showSpellAnatomy: true,
     showBossLoop: true,
+    // Numbers and balance (Fig. 03); its data is in src/data/runicVanguard.js
+    showNumbers: true,
     showPatrolAI: true,
     showWaveSpawner: true,
     logline:
@@ -162,7 +164,7 @@ export const featuredProjects = [
       { label: 'Spell Gesture Grid', detail: '3×3 dot matrix · OnPaint line rendering · DataTable pattern matching' },
       { label: 'Gameplay Ability System', detail: 'GAS integration · rune charge resource gate · elemental binding' },
       { label: 'Room Encounter Design', detail: 'Wave spawn director · patrol/chase AI · Blueprint Interface tagging' },
-      { label: 'Boss Encounter Design', detail: 'Four-phase teaching loop · elemental escalation · delayed-punishment & risk-economy mechanics · 25% HP phase gates' },
+      { label: 'Boss Encounter Design', detail: 'Four phases, one every 25% HP · new element and attack set each phase · delayed damage · curse stacks' },
     ],
     media: [],
   },
@@ -172,7 +174,7 @@ export const featuredProjects = [
     title: 'Sakura',
     subtitle: 'Niagara project',
     year: '2026',
-    tagline: 'The wind is never drawn — only what it moves.',
+    tagline: 'One Niagara system, two emitters, four petal states.',
     info: {
       fields: [
         { label: 'Team', value: 'Solo' },
@@ -194,7 +196,7 @@ export const featuredProjects = [
     logline:
       'A riverside at dusk where every cherry petal is its own small state machine. Petals fall, settle on grass or water, drift down the channel, part around a passing boat, and lift again when a gust front sweeps through — all simulated on the GPU in a single Niagara system, driven by one custom HLSL module.',
     petalStateMachine: {
-      title: 'Four states, one wind.',
+      title: 'Four states, checked every frame.',
       videoTitle: 'Sakura — Niagara showcase',
       video: {
         src: '/videos/sakura-showcase.mp4',
@@ -228,7 +230,7 @@ export const featuredProjects = [
           timestamp: '00:00',
           startSec: 0,
           mechanic: 'Gravity · curl noise · drag · per-petal tumble',
-          intent: 'A falling petal has one job: land on the first surface it reaches.',
+          intent: 'A falling petal stops on the first surface it touches, grass or water.',
         },
         {
           state: 'drifting',
@@ -244,7 +246,7 @@ export const featuredProjects = [
           timestamp: '00:16',
           startSec: 16,
           mechanic: 'Pinned in place · aligned to the slope',
-          intent: 'Resting petals lie flush on the slope they landed on, still listening for wind.',
+          intent: 'Resting petals lie flat on the slope they landed on and can still be lifted by a gust.',
         },
         {
           state: 'airborne',
@@ -252,7 +254,7 @@ export const featuredProjects = [
           timestamp: '00:22',
           startSec: 22,
           mechanic: 'Travelling gust front · staggered lift thresholds',
-          intent: 'Each petal needs a different gust to let go, so the ground lifts in a ripple.',
+          intent: 'Each petal has its own lift threshold, so the ground lifts in a wave instead of all at once.',
         },
         {
           state: 'drifting',
@@ -260,13 +262,13 @@ export const featuredProjects = [
           timestamp: '00:26',
           startSec: 26,
           mechanic: 'Elliptical push zone · never brakes',
-          intent: 'The boat parts the petals instead of ploughing through them.',
+          intent: 'The boat pushes petals aside without slowing them down.',
         },
       ],
       footnote:
         'A fifth state, Placed, snaps hand-dressed petals onto the surface below them on their first frame — set dressing that obeys the same rules.',
       quote:
-        'Every rule here is about letting go at the right moment: when to land, when to lift, when to stop steering and let the river decide.',
+        'Every state lives in one Scratch Pad module, SP_PedalState, which samples landscape height, water height and a distance field for every petal each frame.',
     },
     // Follows the state-machine figure (Fig. 01 / 01a), so numbering starts at 02.
     chaptersAfter: {
@@ -275,7 +277,7 @@ export const featuredProjects = [
         {
           id: 'sakura-behaviors',
           act: 'NS_SakuraFall',
-          title: 'Behaviors, one at a time.',
+          title: 'Four behaviors, recorded separately.',
           blocks: [
             {
               type: 'text',
@@ -355,7 +357,7 @@ export const featuredProjects = [
     title: 'USim',
     subtitle: 'Galaxy Civilization Sandbox / Stone Age to Stargates',
     year: '2026',
-    tagline: 'Worlds that live on their own.',
+    tagline: 'Up to eight planets per system and seven systems per cluster, all simulated at once.',
     info: {
       fields: [
         { label: 'Team', value: 'Solo design, built with AI (see My Role below)' },
@@ -696,7 +698,7 @@ export const featuredProjects = [
         'Clock dial timed to the rewind length; ground fissure made in the floor’s material',
       ],
     },
-    tagline: 'Six seconds, taken back.',
+    tagline: 'Freeze, rewind about six seconds, pin with three clock hands.',
     poster: '/rewind/img/hero-960.jpg',
     posterWebp: '/rewind/img/hero-960.webp 960w, /rewind/img/hero-1920.webp 1920w',
     posterWidth: 1920,
@@ -716,7 +718,7 @@ export const featuredProjects = [
       {
         id: 'rewind-overview',
         act: 'Overview',
-        title: 'The spell, beat by beat.',
+        title: 'The spell in seven steps.',
         blocks: [
           {
             type: 'text',
