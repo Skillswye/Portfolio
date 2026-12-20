@@ -41,6 +41,42 @@
   margin: 0 auto 4rem;
 }
 
+/* Optional divider above a text block: hairline that fades at both ends,
+   with a small ember diamond in the middle. */
+.chapter__rule {
+  position: relative;
+  max-width: 1100px;
+  height: 1px;
+  margin: 1rem auto 4rem;
+  background: linear-gradient(to right, transparent, var(--mist) 20%, var(--mist) 80%, transparent);
+}
+
+.chapter__rule::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 6px;
+  height: 6px;
+  background: var(--ember);
+  transform: translate(-50%, -50%) rotate(45deg);
+}
+
+.chapter__text--section .chapter__heading {
+  font-size: 1.8rem;
+  font-style: italic;
+}
+
+/* Paragraphs in the mono style of the Sakura card mechanic lines */
+.chapter__text--mono .chapter__para {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.1em;
+  line-height: 1.7;
+  text-transform: uppercase;
+  color: var(--pale);
+}
+
 .chapter__heading {
   font-size: 1.6rem;
   font-weight: 400;

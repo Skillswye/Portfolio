@@ -11,7 +11,10 @@ import './ProjectChapters.css'
  * lays them out. Figures are numbered in page order (FIG. 01, 02, …).
  *
  * Blocks:
- *   { type: 'text', heading?, body: [paragraph…], points?: [{ label, detail }] }
+ *   { type: 'text', heading?, body: [paragraph…], points?: [{ label, detail }], divider?, mono? }
+ *      — `divider: true` makes it a section break: a hairline with an ember mark
+ *        above and an italic heading; `mono: true` sets the paragraphs in the
+ *        uppercase mono of the Sakura state cards' mechanic lines
  *   { type: 'clip', src, poster, width, height, label, caption }
  *   { type: 'still', webp, src, width, height, alt, caption }
  *   { type: 'row', items: [clip | still], caption? }  — with a caption the row is
@@ -63,30 +66,38 @@ function CodeBlock({ block }) {
 
 function TextBlock({ block }) {
   return (
-    <div className="chapter__text reveal">
-      {block.heading && <h4 className="chapter__heading display">{block.heading}</h4>}
-      {block.body?.map((p, i) => (
-        <p key={i} className="chapter__para">
-          {p}
-        </p>
-      ))}
-      {block.points && (
-        <dl className="chapter__points">
-          {block.points.map((pt) => (
-            <div className="chapter__point" key={pt.label}>
-              <dt className="mono">{pt.label}</dt>
-              <dd>{pt.detail}</dd>
-            </div>
-          ))}
-        </dl>
-      )}
-    </div>
+    <>
+      {block.divider && <div className="chapter__rule reveal" aria-hidden="true" />}
+      <div
+        className={`chapter__text reveal${block.divider ? ' chapter__text--section' : ''}${
+          block.mono ? ' chapter__text--mono' : ''
+        }`}
+      >
+        {block.heading && <h4 className="chapter__heading display">{block.heading}</h4>}
+        {block.body?.map((p, i) => (
+          <p key={i} className="chapter__para">
+            {p}
+          </p>
+        ))}
+        {block.points && (
+          <dl className="chapter__points">
+            {block.points.map((pt) => (
+              <div className="chapter__point" key={pt.label}>
+                <dt className="mono">{pt.label}</dt>
+                <dd>{pt.detail}</dd>
+              </div>
+            ))}
+          </dl>
+        )}
+      </div>
+    </>
   )
 }
 
-export default function ProjectChapters({ chapters }) {
-  // Numbered in render order; recomputed from zero on every render.
-  let count = 0
+export default function ProjectChapters({ chapters, figStart = 1 }) {
+  // Numbered in render order; recomputed on every render. `figStart` lets a
+  // run of chapters continue after figures drawn by another component.
+  let count = figStart - 1
   const nextFig = () => String(++count).padStart(2, '0')
 
   return (

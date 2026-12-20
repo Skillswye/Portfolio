@@ -85,6 +85,13 @@ npm run preview  # 本地预览生产构建
 - **单个视频不超过 50MB**（GitHub 超 50MB 警告、超 100MB 拒收）。1080p 用 `-crf 23~24 -preset slow` 通常够。
 - 每个视频配一张 `-poster.webp` 封面（从视频里截帧），路径和尺寸写在 `projects.js`。
 
+## 项目 02：Sakura（`/work/sakura`）
+
+- 主图仍是 `public/sakura-poster-*`（Jason 要求保留，新的 Showcase.png 没用）。状态机图（Fig. 01 / 01a）由 `PetalStateMachine.jsx` 画。
+- 之后的 "Behaviors, one at a time." 一节在 `projects.js` 的 `chaptersAfter`（`figStart: 2`，接着状态机图往下编号），复用章节组件。
+- 素材在 `public/sakura/`：`video/<名字>.mp4` + `<名字>-poster.jpg`（poster 是对应的截图，不是视频首帧）。全景截图和主图重复，Jason 要求不放。
+- 视频编码：1080p、去音轨、`+faststart`；landing / boat-push 用 CRF 27，vortex / gust 花瓣太密，CRF 27 仍有 15MB 以上，改用 CRF 30（左上角参数面板的数字仍然清晰）。页面上放的是带参数面板的版本。
+
 ## 项目 03：USim + 网页星球编辑器（`src/components/planet/`）
 
 第三个项目是 Jason 的 UE5 游戏 USim（源码在 `F:Planet`），页面 `/work/usim`。旧链接 `/work/planet-generator` 通过 `projects.js` 的 `aliases` 自动跳转。页面是长篇案例：预告片 + 按预告片四幕（A Star Is Born / Life Finds Its Way / Civilizations Rise / Into the Stars）组织的章节，网页星球编辑器嵌在第一幕里（图号自动编）。

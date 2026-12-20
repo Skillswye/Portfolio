@@ -25,6 +25,18 @@ const usimStill = (name, caption, alt, tag) => ({
   tag,
 })
 
+// Sakura's feature clips live in public/sakura/video/<name>.mp4 + <name>-poster.jpg
+// (posters are the matching stills).
+const sakuraClip = (name, caption, label) => ({
+  type: 'clip',
+  src: `/sakura/video/${name}.mp4`,
+  poster: `/sakura/video/${name}-poster.jpg`,
+  width: 1920,
+  height: 1080,
+  caption,
+  label,
+})
+
 // Rewind media lives in public/rewind/: video/ (showcase + crack-params clip)
 // and img/<name>-1920.webp, -960.webp and a -960.jpg fallback (all 1920 × 1080).
 const rewindStill = (name, caption, alt) => ({
@@ -188,51 +200,99 @@ export const featuredProjects = [
           name: 'Release',
           timestamp: '00:00',
           startSec: 0,
-          mechanic: 'Gravity · curl noise · drag · per-petal tumble rate',
-          intent:
-            'A petal leaving the tree has one job: land. It settles on the first surface it reaches — grass or water — and becomes something else.',
+          mechanic: 'Gravity · curl noise · drag · per-petal tumble',
+          intent: 'A falling petal has one job: land on the first surface it reaches.',
         },
         {
           state: 'drifting',
           name: 'Current',
           timestamp: '00:08',
           startSec: 8,
-          mechanic: 'Channel direction from two extra height samples · eases around bends · nudged mid-channel',
-          intent:
-            'No spline, no flow map. The riverbed itself tells each petal which way is downstream — sloped banks steer it, flat water lets it carry on. Reaching the shore turns it into a ground petal.',
+          mechanic: 'Downstream read from the riverbed · eases around bends',
+          intent: 'No spline or flow map. The riverbed tells each petal which way is downstream.',
         },
         {
           state: 'grounded',
           name: 'Rest',
           timestamp: '00:16',
           startSec: 16,
-          mechanic: 'Pinned in place · aligned to the slope normal (distance field, landscape fallback)',
-          intent:
-            'Resting petals are not dead particles. They lie flush against the slope they landed on — and every one of them is still listening for wind.',
+          mechanic: 'Pinned in place · aligned to the slope',
+          intent: 'Resting petals lie flush on the slope they landed on, still listening for wind.',
         },
         {
           state: 'airborne',
           name: 'Gust',
           timestamp: '00:22',
           startSec: 22,
-          mechanic: 'Travelling gust front · 150 / 600 / 1200 cm profile · staggered lift thresholds · vortex ring at 0.6R',
-          intent:
-            'Wind is a front that sweeps the scene, not a switch. Each petal needs a different gust strength to let go, so the ground lifts in a ripple instead of all at once — and petals settle only once the air has passed.',
+          mechanic: 'Travelling gust front · staggered lift thresholds',
+          intent: 'Each petal needs a different gust to let go, so the ground lifts in a ripple.',
         },
         {
           state: 'drifting',
           name: 'Wake',
           timestamp: '00:26',
           startSec: 26,
-          mechanic: 'Elliptical push zone, 3× longer along the hull · minimum outward speed, never braking',
-          intent:
-            'The boat parts the petals instead of ploughing through them. The push only guarantees a minimum outward speed, so petals already moving away keep their own momentum.',
+          mechanic: 'Elliptical push zone · never brakes',
+          intent: 'The boat parts the petals instead of ploughing through them.',
         },
       ],
       footnote:
         'A fifth state, Placed, snaps hand-dressed petals onto the surface below them on their first frame — set dressing that obeys the same rules.',
       quote:
         'Every rule here is about letting go at the right moment: when to land, when to lift, when to stop steering and let the river decide.',
+    },
+    // Follows the state-machine figure (Fig. 01 / 01a), so numbering starts at 02.
+    chaptersAfter: {
+      figStart: 2,
+      chapters: [
+        {
+          id: 'sakura-behaviors',
+          act: 'NS_SakuraFall',
+          title: 'Behaviors, one at a time.',
+          blocks: [
+            {
+              type: 'text',
+              heading: 'Landing',
+              divider: true,
+              mono: true,
+              body: [
+                'Falling petals check for collision with the ground and the water. When they hit either one, they stop and stay where they landed.',
+              ],
+            },
+            sakuraClip('landing', 'Landing on ground and water', 'Petals falling onto the grassy bank and the river and coming to rest'),
+            {
+              type: 'text',
+              heading: 'Boat push',
+              divider: true,
+              mono: true,
+              body: [
+                'Seen from the bow: as the boat moves up the river, it pushes the floating petals out of its way.',
+              ],
+            },
+            sakuraClip('boat-push', 'Boat push', 'A boat moving along the river, pushing floating petals aside'),
+            {
+              type: 'text',
+              heading: 'Vortex',
+              divider: true,
+              mono: true,
+              body: [
+                'The values in the top-left panel are keyed in Sequencer. VortexStrength rises from 0 to 1 until the vortex is fully turning, VortexRadius goes 220 → 340 → 140, then Strength drops back to 0 and the vortex breaks up.',
+              ],
+            },
+            sakuraClip('vortex', 'Vortex · VortexStrength and VortexRadius', 'A vortex of petals spinning up over the riverbank, with a panel showing VortexStrength and VortexRadius'),
+            {
+              type: 'text',
+              heading: 'Gust',
+              divider: true,
+              mono: true,
+              body: [
+                'A wind front (WindFrontPos.X) sweeps across the grass and lifts the petals lying there. It runs twice for comparison: GustSpeed 200 on the first pass, 400 on the second.',
+              ],
+            },
+            sakuraClip('gust', 'Gust · GustSpeed 200, then 400', 'A gust front sweeping across a lawn covered in petals and lifting them, with a panel showing WindFrontPos.X and GustSpeed'),
+          ],
+        },
+      ],
     },
     systems: [
       {

@@ -99,6 +99,10 @@ export default function ProjectFeature({ project, index }) {
       {project.chapters && <ProjectChapters chapters={project.chapters} />}
 
       {project.petalStateMachine && <PetalStateMachine figure={project.petalStateMachine} />}
+      {/* Chapters that follow a custom figure; numbering picks up after it. */}
+      {project.chaptersAfter && (
+        <ProjectChapters chapters={project.chaptersAfter.chapters} figStart={project.chaptersAfter.figStart} />
+      )}
       {project.showSpellAnatomy && <SpellAnatomy />}
       {project.showBossLoop && <BossLoop video={project.bossLoopVideo} />}
       {project.showPatrolAI && <PatrolAI />}
