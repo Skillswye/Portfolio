@@ -278,36 +278,40 @@ html.keyboard-nav * {
    Honour the OS "reduce motion" setting: kill
    decorative movement, keep state feedback.
    ============================================ */
+/* Reduced motion: keep the fades, drop the movement.
+   Fading in (opacity) is not motion, so page loads and scroll reveals still fade;
+   anything that slides or shakes stands still. Jason's own Windows has animation
+   effects turned off, which is what browsers report as this setting, and with
+   every fade cut to 0 the site looked like it was loading frame by frame. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
   }
 
-  *,
-  *::before,
-  *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-    scroll-behavior: auto !important;
-  }
-
-  /* Reveal-on-scroll content must stay readable, not stuck at opacity 0 */
-  .reveal {
-    opacity: 1 !important;
+  /* Scroll reveal: fade only, no 20px rise */
+  .reveal,
+  .reveal.in-view {
     transform: none !important;
+    transition-property: opacity !important;
   }
 
-  /* Decorative atmosphere layers off: film grain, vignette, particles */
-  body::before,
-  body::after {
-    display: none;
+  /* Homepage entrance: fade only, no 30px rise */
+  .hero__name-line,
+  .hero__intro,
+  .hero__actions,
+  .hero__hint {
+    animation-name: fade-in !important;
   }
 
-  /* Colour/opacity feedback is still useful — re-enable just that,
-     fast enough to read as instant but not jarring. */
-  a,
-  button {
-    transition: color 0.01ms !important;
+  /* Failed-spell shake in the Runic Vanguard demo */
+  .spell__big-dot--fail {
+    animation: none !important;
   }
+
+  /* Film grain and vignette stay: they are still textures, not motion. */
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }

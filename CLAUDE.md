@@ -58,7 +58,7 @@ npm run preview  # 本地预览生产构建
 
 - hover / 状态反馈：150–300ms
 - 滚动渐入：≤ 600ms（`.reveal` + IntersectionObserver，见各页面组件）
-- **所有动效必须能被 `prefers-reduced-motion: reduce` 关掉**，global.css 底部已有全局兜底 block，新增动画时确认它能覆盖到。
+- **`prefers-reduced-motion: reduce` 只去掉位移，不去掉淡入**：global.css 底部的 block 让 `.reveal` 和首页入场只做透明度渐变（不上移 20–30px），抖动类动画关掉；胶片颗粒和暗角照常显示（静态纹理，不是动画）。**不要再把所有 transition / animation 压成 0** —— Jason 的 Windows 关了动画效果，压成 0 后整个网站看起来像一帧一帧跳出来的。新增带位移的动画时，在那个 block 里给它去掉位移。
 - 自定义十字光标 `AxisCursor.jsx` 有三重降级：非精确指针、iframe 悬停、键盘导航时自动让位。改它的时候别破坏这三条。
   `prefers-reduced-motion` **不**关闭准星（它跟随用户的手 1:1 移动，不算动画），只把淡入淡出设为 0。
 - 首页太阳系是 `src/components/hero/orrery.js`（纯 canvas 2D，`Hero.jsx` 只负责挂载）。动画以「60fps 帧」为单位、按 `dt` 推进 —— 新增任何运动量都要乘 `dt`，否则在高刷屏（Jason 的显示器是 319Hz）上会快好几倍。
