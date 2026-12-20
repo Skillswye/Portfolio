@@ -1,18 +1,12 @@
 import React from 'react'
 import ResponsiveImage from './ResponsiveImage.jsx'
-import LoopClip from './LoopClip.jsx'
 import WaveDesigner from './WaveDesigner.jsx'
-import { waveCaption, waveClip } from '../data/runicVanguard.js'
+import { waveCaption } from '../data/runicVanguard.js'
 import './WaveSpawner.css'
 
 export default function WaveSpawner() {
-  // Sub-figure letters follow what is on the page (the in-game clip is optional).
-  const letters = 'abc'
-  let n = 0
-  const next = () => letters[n++]
-  const clipFig = waveClip.enabled ? next() : null
-  const designerFig = next()
-  const panelFig = next()
+  const designerFig = 'a'
+  const panelFig = 'b'
 
   return (
     <section className="wave reveal">
@@ -22,21 +16,6 @@ export default function WaveSpawner() {
           Room waves, set in the Details panel.
         </h3>
       </header>
-
-      {waveClip.enabled && (
-        <figure className="wave__figure">
-          <LoopClip
-            src={waveClip.src}
-            poster={waveClip.poster}
-            width={waveClip.width}
-            height={waveClip.height}
-            label={waveClip.caption}
-          />
-          <figcaption className="wave__caption mono">
-            Fig. 05{clipFig} · {waveClip.caption}
-          </figcaption>
-        </figure>
-      )}
 
       <figure className="wave__figure wave__figure--designer">
         <WaveDesigner />
@@ -50,12 +29,12 @@ export default function WaveSpawner() {
         <div className="wave__paired">
           <div className="wave__half wave__half--data">
             <ResponsiveImage
-              webpSrcSet="/wave-spawner-details-467.webp 467w"
-              fallbackSrc="/wave-spawner-details-fallback.jpg"
-              width={467}
-              height={386}
-              sizes="(max-width: 900px) 100vw, 467px"
-              alt="Wave spawner Details panel showing data structure"
+              webpSrcSet="/wave-spawner-details-489.webp 489w, /wave-spawner-details-978.webp 978w"
+              fallbackSrc="/wave-spawner-details-489.jpg"
+              width={978}
+              height={824}
+              sizes="(max-width: 900px) 100vw, 489px"
+              alt="Wave spawner Details panel: one wave with two entries, BP_Ghost × 2 with the Fire element and BP_SucideBomber × 1, each on patrol path1, then a 3.0 s delay"
             />
             <span className="mono wave__label">— Design (Details Panel) —</span>
           </div>

@@ -167,6 +167,80 @@
 }
 
 /* Under the grid demo */
+/* Rune charge counter under the grid */
+.spell__runes {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.spell__runes-label {
+  color: var(--bone);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+}
+
+.spell__runes-pips {
+  display: flex;
+  gap: 4px;
+}
+
+.spell__rune-pip {
+  width: 6px;
+  height: 6px;
+  border: 1px solid var(--mist);
+  transform: rotate(45deg);
+  transition: background-color 250ms ease, border-color 250ms ease;
+}
+
+.spell__rune-pip--full {
+  background: var(--ember);
+  border-color: var(--ember);
+}
+
+.spell__runes-count {
+  min-width: 2ch;
+  color: var(--light);
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums lining-nums;
+  text-align: right;
+}
+
+.spell__big-grid--closed {
+  opacity: 0.35;
+  cursor: not-allowed;
+  transition: opacity 300ms ease;
+}
+
+.spell__runes-out {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.spell__runes-out-text {
+  color: var(--bone);
+  font-size: 0.65rem;
+  letter-spacing: 0.2em;
+}
+
+.spell__runes-refill {
+  padding: 0 0 2px;
+  border: 0;
+  border-bottom: 1px solid var(--ember);
+  background: none;
+  color: var(--ember-bright);
+  font-size: 0.65rem;
+  letter-spacing: 0.25em;
+  cursor: pointer;
+  transition: color 200ms ease;
+}
+
+.spell__runes-refill:hover {
+  color: var(--light);
+}
+
 .spell__grid-note {
   max-width: 240px;
   color: var(--bone);

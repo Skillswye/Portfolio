@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from 'react'
 import LoopClip from './LoopClip.jsx'
-import { spells, gridNote, gridClip } from '../data/runicVanguard.js'
+import { spells, gridNote, gridClip, runeCharges } from '../data/runicVanguard.js'
 import './SpellAnatomy.css'
 
 const Mini = ({ active = [], path = [], highlight = null }) => {
@@ -81,6 +81,10 @@ export default function SpellAnatomy() {
   const [resultState, setResultState] = useState('idle') // 'idle' | 'success' | 'fail'
   const [matchedSpellIndex, setMatchedSpellIndex] = useState(null)
   const [pulseSpellIndex, setPulseSpellIndex] = useState(null)
+  // Like the game: a matched spell spends one charge, a failed draw spends nothing,
+  // and at zero the grid closes.
+  const [charges, setCharges] = useState(runeCharges)
+  const closed = charges === 0
   const svgRef = useRef(null)
   const failTimeout = useRef(null)
   const successTimeout = useRef(null)
@@ -120,8 +124,15 @@ export default function SpellAnatomy() {
     return null
   }
 
+  // React attaches touch listeners as passive, so preventDefault on a touch event
+  // only logs a warning. Scrolling is already blocked by touch-action: none.
+  const cancel = (e) => {
+    if (e && !e.type?.startsWith('touch')) e.preventDefault?.()
+  }
+
   const startDraw = (e) => {
-    e.preventDefault()
+    cancel(e)
+    if (closed) return
     if (failTimeout.current) clearTimeout(failTimeout.current)
     if (successTimeout.current) clearTimeout(successTimeout.current)
     setResultState('idle')
@@ -137,7 +148,7 @@ export default function SpellAnatomy() {
 
   const continueDraw = (e) => {
     if (!isDrawing) return
-    e.preventDefault()
+    cancel(e)
     const point = getSvgPoint(e)
     setCursorPos(point)
     const hit = findNearbyDot(point)
@@ -148,7 +159,7 @@ export default function SpellAnatomy() {
 
   const endDraw = (e) => {
     if (!isDrawing) return
-    e?.preventDefault?.()
+    cancel(e)
     setIsDrawing(false)
     setCursorPos(null)
 
@@ -162,6 +173,7 @@ export default function SpellAnatomy() {
     const matchIdx = matchSpell(drawnPath)
     if (matchIdx >= 0) {
       setResultState('success')
+      setCharges((c) => Math.max(0, c - 1))
       setMatchedSpellIndex(matchIdx)
       setPulseSpellIndex(matchIdx)
       // After 900ms, transition into the fading state
@@ -220,7 +232,9 @@ export default function SpellAnatomy() {
           <svg
             ref={svgRef}
             viewBox="-20 -25 140 145"
-            className={`spell__big-grid spell__big-grid--interactive spell__big-grid--${resultState}`}
+            className={`spell__big-grid spell__big-grid--interactive spell__big-grid--${resultState}${
+              closed ? ' spell__big-grid--closed' : ''
+            }`}
             onMouseDown={startDraw}
             onMouseMove={continueDraw}
             onMouseUp={endDraw}
@@ -262,9 +276,37 @@ export default function SpellAnatomy() {
               )
             })}
           </svg>
-          <span className="mono spell__try-hint">
-            ▸ Try drawing a pattern
-          </span>
+          <div className="spell__runes">
+            <span className="mono spell__runes-label">Runes</span>
+            <span className="spell__runes-pips" aria-hidden="true">
+              {Array.from({ length: runeCharges }, (_, i) => (
+                <span
+                  key={i}
+                  className={`spell__rune-pip${i < charges ? ' spell__rune-pip--full' : ''}`}
+                />
+              ))}
+            </span>
+            <span className="spell__runes-count" aria-live="polite">
+              {charges}
+              <span className="visually-hidden"> of {runeCharges} rune charges left</span>
+            </span>
+          </div>
+          {closed ? (
+            <span className="spell__runes-out">
+              <span className="mono spell__runes-out-text">Out of runes · grid closed</span>
+              <button
+                type="button"
+                className="mono spell__runes-refill"
+                onClick={() => setCharges(runeCharges)}
+              >
+                Refill
+              </button>
+            </span>
+          ) : (
+            <span className="mono spell__try-hint">
+              ▸ Try drawing a pattern
+            </span>
+          )}
           <p className="spell__grid-note">{gridNote}</p>
         </div>
 

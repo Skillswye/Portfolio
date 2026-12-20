@@ -52,6 +52,9 @@ export const spells = [
   },
 ]
 
+// Rune charges the player starts with (the HUD counter in the clip goes 10 → 9).
+export const runeCharges = 10
+
 export const gridNote = '10 rune charges. Every spell costs 1. When they run out, the grid closes.'
 
 // Gameplay clip under the grid demo. Only rendered while `enabled` is true.
@@ -61,7 +64,7 @@ export const gridClip = {
   poster: '/runic-vanguard/video/grid-cast-poster.jpg',
   width: 1920,
   height: 1080,
-  caption: 'The rune grid in play: press Tab, draw a pattern, the spell fires.',
+  caption: 'The rune grid in play: drawing 1 → 4 → 7 casts Time. Runes drop from 8 to 7, the grid closes and the world slows to 0.2×.',
 }
 
 /* ---------- Numbers and balance (Fig. 03) ---------- */
@@ -137,16 +140,6 @@ export const newEntry = { enemy: 'Ghost', count: 1, element: '' }
 export const waveCaption =
   'Every room is authored as data. Changing the count or the element of a wave is an edit in the Details panel, not a Blueprint change.'
 
-// In-game clip above the wave designer. Only rendered while `enabled` is true
-// (the poster is in place; the video file has not arrived yet).
-export const waveClip = {
-  enabled: false,
-  src: '/runic-vanguard/video/wave-spawn.mp4',
-  poster: '/runic-vanguard/video/wave-spawn-poster.jpg',
-  width: 1920,
-  height: 1080,
-  caption: 'In game: the knight walks into Room D and the first wave spawns at random points inside the trigger.',
-}
 
 export const bossTuning = {
   rows: [
