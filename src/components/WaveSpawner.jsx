@@ -33,7 +33,7 @@ export default function WaveSpawner() {
               fallbackSrc="/wave-spawner-details-489.jpg"
               width={978}
               height={824}
-              sizes="(max-width: 900px) 100vw, 489px"
+              sizes="489px"
               alt="Wave spawner Details panel: one wave with two entries, BP_Ghost × 2 with the Fire element and BP_SucideBomber × 1, each on patrol path1, then a 3.0 s delay"
             />
             <span className="mono wave__label">— Design (Details Panel) —</span>
@@ -49,7 +49,7 @@ export default function WaveSpawner() {
               fallbackSrc="/wave-spawner-runtime-fallback.jpg"
               width={2555}
               height={1356}
-              sizes="(max-width: 900px) 100vw, 600px"
+              sizes="(max-width: 1199px) 100vw, 600px"
               alt="Runtime wave with ghosts and bomber spawned"
             />
             <span className="mono wave__label">— Runtime (Spawned) —</span>

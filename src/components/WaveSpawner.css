@@ -33,7 +33,9 @@
 
 .wave__paired {
   display: grid;
-  grid-template-columns: 0.7fr 80px 1.3fr;
+  /* The Details screenshot is 489 px wide at 1×; its column never goes below
+     that plus the 1.5rem padding, so the panel text is shown at full size. */
+  grid-template-columns: minmax(calc(489px + 3rem), 0.7fr) 80px 1.3fr;
   gap: 0;
   background: var(--shadow);
   border: 1px solid var(--char);
@@ -53,6 +55,11 @@
   max-height: 520px;
   object-fit: contain;
   display: block;
+}
+
+.wave__half--data img {
+  max-width: 489px;
+  margin: 0 auto;
 }
 
 .wave__label {
@@ -108,7 +115,9 @@
   opacity: 0.5;
 }
 
-@media (max-width: 900px) {
+/* Below 1200 px the fixed-width Details column would squeeze the runtime
+   shot next to it, so the pair stacks. */
+@media (max-width: 1199px) {
   .wave__paired {
     grid-template-columns: 1fr;
   }

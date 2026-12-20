@@ -105,7 +105,7 @@ npm run preview  # 本地预览生产构建
 - 波次编辑器的数据结构和刷怪器的 Details 面板一致（波次 → 条目：敌人 / 数量 / 属性 → Delay；不模拟巡逻，所以没有 PatrolTag 一栏，Jason 要求删掉的），但**界面用网站自己的风格**，不要做成 UE 面板的样子（Jason 否掉过）。可以加减波次和条目，只有一个房间，不要 Room A–E 预设。统计数字用 Inter Tight 等高数字，不用 Cormorant（它的数字是旧式数字，和界面不协调）。初始数据 = 页面上那张 Details 面板截图。刷怪点是触发框里随机选的，不是事先配好的。
 - `gridClip.enabled` 为 false 时不渲染网格片段。片段在 `public/runic-vanguard/video/grid-cast.mp4`：Jason 2026-12-20 的第二段录屏里时缓（Time，1 → 4 → 7）那一段（源 12.0–18.3 s，不用治疗那段），裁掉 Windows 任务栏和窗口标题栏（`crop=2404:1352:27:36`），6.3 秒，1080p30、CRF 26、无音轨、`-g 60`；poster 是 1 → 4 → 7 连满的那一帧。
 - 网页网格演示有符文计数（`runeCharges` = 10）：画对一个法术减 1，画错不扣（录屏里如此），到 0 网格关闭，可以 Refill。
-- Fig. 05b 的 Details 面板截图是 `public/wave-spawner-details-489/978.webp` + `-489.jpg`（原图 978×824）。
+- Fig. 05b 的 Details 面板截图是 `public/wave-spawner-details-489/978.webp` + `-489.jpg`（原图 978×824），桌面端按 1× 原尺寸 489px 显示（`wave__half--data` 那一栏有最小宽度），1200px 以下和右边的 runtime 截图上下堆叠。
 
 ## 项目 02：Sakura（`/work/sakura`）
 
