@@ -24,7 +24,7 @@ export default function InDevelopment() {
     <section id="in-development" className="indev">
       <div className="indev__divider">
         <span className="indev__divider-line" />
-        <span className="indev__divider-mark mono">§ 05</span>
+        <span className="indev__divider-mark mono" />
         <span className="indev__divider-line" />
       </div>
 

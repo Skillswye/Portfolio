@@ -26,13 +26,6 @@ export default function AboutPage() {
 
   return (
     <main className="about-page">
-      <header className="about-page__header">
-        <span className="eyebrow">About</span>
-        <h1 className="about-page__title display">
-          The person behind the systems.
-        </h1>
-      </header>
-
       <About />
     </main>
   )

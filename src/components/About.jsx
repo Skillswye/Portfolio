@@ -20,19 +20,12 @@ const SKILLS = ['Unreal Engine 5: Blueprint, C++, Niagara, Materials, Data Table
 export default function About() {
   return (
     <section id="about" className="about">
-      <div className="about__divider">
-        <span className="about__divider-line" />
-        <span className="about__divider-mark mono">§ 06</span>
-        <span className="about__divider-line" />
-      </div>
-
       <div className="about__grid">
         <div className="about__col-left reveal">
-          <span className="eyebrow">About</span>
-          <h2 className="about__name display">
+          <h1 className="about__name display">
             Ziye Zhao
             <span className="about__name-alt">— <span className="about__name-cn">赵子烨</span></span>
-          </h2>
+          </h1>
 
           <div className="about__bio">
             <p>

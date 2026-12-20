@@ -1,30 +1,13 @@
 .project {
   position: relative;
-  padding: 8rem 6rem;
+  padding: 1rem 6rem 8rem;
   max-width: 1400px;
   margin: 0 auto;
 }
 
 /* Section divider — cinematic chapter break */
-.project__divider {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  margin-bottom: 6rem;
-  opacity: 0.6;
-}
 
-.project__divider-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--mist), transparent);
-}
 
-.project__divider-mark {
-  color: var(--ember);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-}
 
 /* Header — big number + title */
 .project__header {
@@ -32,7 +15,7 @@
   flex-direction: column;
   align-items: center;
   text-align: center;
-  margin-bottom: 5rem;
+  margin-bottom: 2.5rem;
 }
 
 .project__number-wrap {
@@ -73,7 +56,7 @@
 .project__title {
   font-size: clamp(2.5rem, 5.5vw, 4.5rem);
   color: var(--light);
-  margin: 0.5rem 0 1.5rem;
+  margin: 0.4rem 0 0.9rem;
   font-weight: 400;
   font-style: italic;
   white-space: nowrap;
@@ -328,11 +311,10 @@
 }
 
 @media (max-width: 768px) {
-  .project { padding: 5rem 1.5rem; }
-  .project__divider { margin-bottom: 3rem; }
+  .project { padding: 0.5rem 1.5rem 5rem; }
   .project__header {
     grid-template-columns: 1fr;
-    margin-bottom: 3rem;
+    margin-bottom: 2rem;
   }
   .project__logline-wrap { padding: 0; margin-bottom: 3rem; }
   .project__gallery { margin-bottom: 3rem; }
@@ -343,7 +325,7 @@
    ============================================ */
 .project__poster {
   position: relative;
-  margin-bottom: 5rem;
+  margin-bottom: 2.5rem;
   overflow: hidden;
   background: var(--void);
   display: flex;
@@ -397,7 +379,7 @@
 
 @media (max-width: 768px) {
   .project__poster {
-    margin-bottom: 3rem;
+    margin-bottom: 2rem;
   }
   .project__poster img {
     max-width: 100%;

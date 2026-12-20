@@ -3,14 +3,14 @@
    ============================================ */
 
 .detail {
-  padding-top: 8rem;
+  padding-top: 6.5rem;
   min-height: 100vh;
 }
 
 .detail__top {
   max-width: 1400px;
   margin: 0 auto;
-  padding: 0 6rem 2rem;
+  padding: 0 6rem 1rem;
 }
 
 .detail__back {
@@ -96,7 +96,7 @@
 }
 
 @media (max-width: 768px) {
-  .detail__top { padding: 0 1.5rem 2rem; }
+  .detail__top { padding: 0 1.5rem 1rem; }
   .detail__pager {
     padding: 3rem 1.5rem 4rem;
     flex-direction: column;

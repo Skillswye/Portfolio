@@ -1,29 +1,12 @@
 .about {
   position: relative;
-  padding: 8rem 6rem;
+  padding: 0 6rem 8rem;
   max-width: 1400px;
   margin: 0 auto;
 }
 
-.about__divider {
-  display: flex;
-  align-items: center;
-  gap: 2rem;
-  margin-bottom: 6rem;
-  opacity: 0.6;
-}
 
-.about__divider-line {
-  flex: 1;
-  height: 1px;
-  background: linear-gradient(to right, transparent, var(--mist), transparent);
-}
 
-.about__divider-mark {
-  color: var(--ember);
-  font-size: 0.75rem;
-  letter-spacing: 0.3em;
-}
 
 .about__grid {
   display: grid;
@@ -37,7 +20,7 @@
   color: var(--light);
   font-style: italic;
   font-weight: 300;
-  margin: 1.5rem 0 3rem;
+  margin: 0 0 2.5rem;
   letter-spacing: -0.02em;
   line-height: 1;
 }
@@ -198,7 +181,7 @@
 }
 
 @media (max-width: 900px) {
-  .about { padding: 5rem 1.5rem; }
+  .about { padding: 0 1.5rem 5rem; }
   .about__grid {
     grid-template-columns: 1fr;
     gap: 3rem;

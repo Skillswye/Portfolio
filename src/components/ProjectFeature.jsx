@@ -20,38 +20,31 @@ export default function ProjectFeature({ project, index }) {
     </div>
   )
 
+  // Key art sits under the main video so the video is on the first screen.
+  const poster = project.poster && project.posterOnPage !== false && (
+    <div
+      className={`project__poster reveal ${
+        project.posterWidth > project.posterHeight ? 'project__poster--wide' : ''
+      }`}
+    >
+      <ResponsiveImage
+        webpSrcSet={project.posterWebp}
+        fallbackSrc={project.poster}
+        width={project.posterWidth}
+        height={project.posterHeight}
+        sizes={
+          project.posterWidth > project.posterHeight
+            ? '(max-width: 1200px) 100vw, 1100px'
+            : '(max-width: 900px) 100vw, 800px'
+        }
+        alt={project.posterAlt || `${project.title} poster`}
+      />
+      <div className="project__poster-overlay" />
+    </div>
+  )
+
   return (
     <section id={project.id} className={`project ${isEven ? 'project--even' : 'project--odd'}`}>
-      {/* Section divider */}
-      <div className="project__divider">
-        <span className="project__divider-line" />
-        <span className="project__divider-mark mono">§ {String(index + 2).padStart(2, '0')}</span>
-        <span className="project__divider-line" />
-      </div>
-
-      {project.poster && project.posterOnPage !== false && (
-        <div
-          className={`project__poster reveal ${
-            project.posterWidth > project.posterHeight ? 'project__poster--wide' : ''
-          }`}
-        >
-          <ResponsiveImage
-            webpSrcSet={project.posterWebp}
-            fallbackSrc={project.poster}
-            width={project.posterWidth}
-            height={project.posterHeight}
-            sizes={
-              project.posterWidth > project.posterHeight
-                ? '(max-width: 1200px) 100vw, 1100px'
-                : '(max-width: 900px) 100vw, 800px'
-            }
-            eager
-            alt={project.posterAlt || `${project.title} poster`}
-          />
-          <div className="project__poster-overlay" />
-        </div>
-      )}
-
       {/* Header — large project number + title */}
       <header className="project__header reveal">
         <div className="project__title-wrap">
@@ -77,11 +70,13 @@ export default function ProjectFeature({ project, index }) {
         </div>
       )}
 
+      {project.trailer && poster}
       {project.trailer && logline}
 
       {project.chapters && <ProjectChapters chapters={project.chapters} />}
 
       {project.petalStateMachine && <PetalStateMachine figure={project.petalStateMachine} />}
+      {!project.trailer && poster}
       {!project.trailer && logline}
       {/* Chapters that follow a custom figure; numbering picks up after it. */}
       {project.chaptersAfter && (

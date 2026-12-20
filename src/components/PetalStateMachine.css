@@ -8,9 +8,14 @@
   border-top: 1px solid var(--char);
 }
 
+/* Straight after the project info box (Sakura): that box already draws the rule. */
+.project-info + .psm {
+  border-top: 0;
+  padding-top: 0.5rem;
+}
 .psm__header {
   text-align: center;
-  margin-bottom: 4rem;
+  margin-bottom: 2.5rem;
 }
 
 .psm__header .eyebrow {

@@ -132,7 +132,7 @@ npm run preview  # 本地预览生产构建
   - `{ type: 'code', summary, code }`：默认折叠的源码块（`<details>`）。
   - `creditNote`：一句话的 Credits；没有 `systems` 时不渲染 Systems 区块。
 - 页面上的 HLSL 和 `F:\Magic\Content\Material\M_GroundCrack.uasset` 的 Custom 节点逐字一致（已脚本比对），不要手动改格式。
-- **署名（Jason 指定的原话）**：Claude (Anthropic) assisted with debugging. Concept, design, art direction and the final piece are by Ziye Zhao. Claude 只写 debugging（Jason 要求的）。
+- **署名（Jason 指定的原话，2026-12 第二轮改过）**：Code written with Claude (Anthropic) under my direction. Concept, design, art direction and the final piece are by Ziye Zhao.
 - 其他来源列在 `credits`：Freesound 音效（CC0）、Claude 生成的 BGM / 音效（用 GeneralUser GS SoundFont 采样）、Claude 程序化生成的贴图、Fab 的三个动画包。Vefects 的 Zap VFX 地面贴图已被 Jason 换掉，不要列。
 
 ## 全站结构（2026-12 第一轮修改，按 Jason 的 site-fixes 文档）
@@ -140,8 +140,10 @@ npm run preview  # 本地预览生产构建
 - 网站上的名字一律是 **Ziye Zhao**（不再出现 "Jason Zhao"），导航左上角标记是 "ZZ"。每个路由用 `useDocumentTitle.js` 设 `<title>`：首页 `Ziye Zhao — Systems & Technical Designer`，项目页 `<项目> — Ziye Zhao`，About `About — Ziye Zhao`。
 - 简历有两份：`public/Ziye-Zhao-Resume.pdf`（下载用）和站内页面 `/resume`（`ResumePage.jsx`，内容在 `src/data/resume.js`）。**PDF 更新时 `resume.js` 要跟着逐字改。** 导航、首页的 Resume 都指向 `/resume`，页面上有 Download PDF；About 的 Contact 两个都给。
 - 首页的 Email 按钮是复制邮箱到剪贴板（显示 Copied 2 秒），不是 mailto —— 很多人只用网页邮箱，mailto 点了没反应。
-- **首页**：第一屏是名字 + 两行介绍 + 三个按钮（View work / Resume / Email），太阳系在右侧当背景；下面是 `HomeWork.jsx` 四个项目的网格（桌面两列、手机一列），标签来自 `projects.js` 的 `homeTag`，`thumbFocus` 决定 16:9 缩略图保留海报哪一部分。首页不显示页脚。
-- **项目页**顺序：标题 → `ProjectInfo.jsx` 信息框（`info: { fields, listLabel, list }`）→ 主视频 → logline → 其余正文。Sakura 没有 trailer，它的主视频是状态机图，logline 跟在状态机图后面。Runic Vanguard 的竖版海报设了 `posterOnPage: false`，只出现在卡片上。旧的 Year / Engine / Role 信息条已经删除，`year` 只给 Work 卡片用。
+- **首页只有第一屏**：名字 + 两行介绍 + 三个链接（View work / Resume / Email），太阳系在右侧当背景，桌面端不能滚动、不显示页脚。项目网格在第二轮删掉了（Jason 要求），不要加回来。
+- **全站不用 `§` 编号**（第二轮删掉了，编号前后不一致）。Work 页列表的 01–04 保留。项目页顶部没有分隔线；About 页直接从名字开始，没有页面大标题。
+- **favicon / 分享预览**：`public/favicon.svg` + `favicon-32.png`（导航里的琥珀色三角）。`index.html` 里的 Open Graph / Twitter 标签是全站统一的（SPA 没有预渲染），图片 `public/og-image.jpg` 是首页 hero 的 1200×630 截图（隐藏了导航和按钮）。域名 `jasonz.vercel.app` 写死在 og:url / og:image 里，换域名要一起改；首页名字或太阳系大改时重截这张图。
+- **项目页**顺序：标题 → `ProjectInfo.jsx` 信息框（`info: { fields, listLabel, list }`）→ 主视频 → 主图（poster）→ logline → 其余正文。主图放在主视频下面，是为了让 1440×900 下主视频顶边在第一屏里（第二轮 Jason 的要求，改顶部间距前先量一下）。Sakura 没有 trailer，它的主视频是状态机图，主图和 logline 跟在状态机图后面。Runic Vanguard 的竖版海报设了 `posterOnPage: false`，只出现在卡片上。旧的 Year / Engine / Role 信息条已经删除，`year` 只给 Work 卡片用。
 - **About**：只有一个介绍块（旧的 Statement / Philosophy 组件已删除），内容是介绍、Education、Publication、Contact、Skills、Languages。
 
 ## 无障碍
