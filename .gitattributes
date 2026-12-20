@@ -1,0 +1,13 @@
+# Never convert line endings in binary assets (a PDF with no NUL bytes
+# would otherwise be treated as text and could be corrupted).
+*.pdf  binary
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.webp binary
+*.gif  binary
+*.ico  binary
+*.mp4  binary
+*.webm binary
+*.woff  binary
+*.woff2 binary
