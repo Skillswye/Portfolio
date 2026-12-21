@@ -115,6 +115,12 @@ export const featuredProjects = [
     id: 'runic-vanguard',
     number: '01',
     title: 'Runic Vanguard',
+    workCard: {
+      order: 1,
+      role: 'Systems design / Gameplay programming',
+      useTrailerPoster: true,
+      description: 'I built a 3×3 rune grid for nine spells and a boss that changes its attacks every quarter of its health.',
+    },
     subtitle: 'Asymmetric Co-op / Spell-Gesture System',
     year: '2026',
     tagline: 'A 3×3 rune grid, nine spells and a four-phase boss.',
@@ -172,6 +178,10 @@ export const featuredProjects = [
     id: 'sakura',
     number: '02',
     title: 'Sakura',
+    workCard: {
+      order: 3,
+      role: 'Niagara / Real-time VFX',
+    },
     subtitle: 'Niagara project',
     year: '2026',
     tagline: 'One Niagara system, two emitters, four petal states.',
@@ -355,6 +365,12 @@ export const featuredProjects = [
     aliases: ['planet-generator'],
     number: '03',
     title: 'USim',
+    workCard: {
+      order: 2,
+      role: 'Simulation design / C++',
+      useTrailerPoster: true,
+      description: 'Explore a galaxy simulation and try the planet generator directly in your browser.',
+    },
     subtitle: 'Galaxy Civilization Sandbox / Stone Age to Stargates',
     year: '2026',
     tagline: 'Up to eight planets per system and seven systems per cluster, all simulated at once.',
@@ -683,6 +699,10 @@ export const featuredProjects = [
     id: 'rewind',
     number: '04',
     title: 'Rewind',
+    workCard: {
+      order: 4,
+      role: 'Spell design / Real-time VFX',
+    },
     subtitle: 'Time-Rewind Spell VFX / Unreal Engine 5',
     year: '2026',
     info: {
