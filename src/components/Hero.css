@@ -134,10 +134,10 @@
 }
 .hero__btn--primary {
   gap: 1.25rem;
-  font-size: 0.75rem;
+  font-size: 0.875rem;
   letter-spacing: 0.3em;
   color: var(--light);
-  border-bottom-color: var(--mist);
+  border-bottom-color: var(--ember);
 }
 .hero__btn--primary:hover {
   gap: 2rem;

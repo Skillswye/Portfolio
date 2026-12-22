@@ -11,7 +11,7 @@
   --char: #1f1f26;
   --ash: #2a2a32;
   --mist: #4a4a55;
-  --bone: #8a8a92;
+  --bone: #a6a39e;
   --pale: #c8c8cc;
   --light: #e8e8ea;
 
@@ -35,7 +35,7 @@
   --font-display: 'Cormorant Garamond', 'Times New Roman', serif;
   --font-body: 'Inter Tight', -apple-system, sans-serif;
   --font-mono: 'JetBrains Mono', 'Courier New', monospace;
-  /* Hero name only — subset to the letters of "Ziye Zhao" (see index.html) */
+  /* Hero name only */
   --font-name: 'Instrument Serif', 'Cormorant Garamond', 'Times New Roman', serif;
 
   /* Spacing rhythm */

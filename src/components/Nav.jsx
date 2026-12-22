@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { featuredProjects } from '../data/projects.js'
 import './Nav.css'
 
@@ -27,13 +27,13 @@ export default function Nav() {
           <span className="nav__mark-text">ZZ</span>
         </button>
         <ul className="nav__links">
-          <li><Link to="/">Home</Link></li>
+          <li><NavLink to="/">Home</NavLink></li>
           <li
             className="nav__work"
             onMouseEnter={() => setWorkOpen(true)}
             onMouseLeave={() => setWorkOpen(false)}
           >
-            <Link to="/work">Work</Link>
+            <NavLink to="/work">Works</NavLink>
             <div className={`nav__dropdown ${workOpen ? 'nav__dropdown--open' : ''}`}>
               <div className="nav__dropdown-inner">
                 {featuredProjects.map((p) => (
@@ -45,8 +45,8 @@ export default function Nav() {
               </div>
             </div>
           </li>
-          <li><Link to="/about">About</Link></li>
-          <li><Link to="/resume">Resume</Link></li>
+          <li><NavLink to="/about">About</NavLink></li>
+          <li><NavLink to="/resume">Resume</NavLink></li>
         </ul>
       </div>
     </nav>

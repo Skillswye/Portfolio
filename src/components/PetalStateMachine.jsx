@@ -22,7 +22,7 @@ const EDGES = [
   { key: 'drifting>grounded', d: 'M515 355 L205 355', label: [360, 380], anchor: 'middle' },
 ]
 
-export default function PetalStateMachine({ figure }) {
+export default function PetalStateMachine({ figure, children }) {
   const { video, states, transitions, behaviors } = figure
   const [activeIndex, setActiveIndex] = useState(null)
   const videoRef = useRef(null)
@@ -62,13 +62,8 @@ export default function PetalStateMachine({ figure }) {
   }
 
   return (
-    <section className="psm reveal">
-      <header className="psm__header">
-        <span className="eyebrow">Fig. 01 / Petal State Machine</span>
-        <h3 className="psm__title display">{figure.title}</h3>
-      </header>
-
-      <div className="psm__video-wrap">
+    <section className="psm">
+      <div id="showcase" className="psm__video-wrap reveal">
         <VideoPlayer
           ref={videoRef}
           video={video}
@@ -80,6 +75,11 @@ export default function PetalStateMachine({ figure }) {
         </p>
       </div>
 
+      {children}
+      <header id="petal-states" className="psm__header">
+        <span className="eyebrow">Fig. 01 / Petal State Machine</span>
+        <h3 className="psm__title display">{figure.title}</h3>
+      </header>
       <div className="psm__diagram">
         <svg viewBox="0 0 720 420" role="group" aria-label="Petal state diagram">
           <defs>

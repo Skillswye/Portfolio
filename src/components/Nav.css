@@ -48,8 +48,8 @@
 
 .nav__links a {
   font-family: var(--font-mono);
-  font-size: 0.7rem;
-  letter-spacing: 0.25em;
+  font-size: 0.78rem;
+  letter-spacing: 0.21em;
   text-transform: uppercase;
   color: var(--bone);
   position: relative;
@@ -67,11 +67,13 @@
   transition: width 0.4s ease;
 }
 
-.nav__links > li > a:hover {
-  color: var(--light);
+.nav__links > li > a:hover,
+.nav__links > li > a[aria-current] {
+  color: var(--ember-bright);
 }
 
-.nav__links > li > a:hover::after {
+.nav__links > li > a:hover::after,
+.nav__links > li > a[aria-current]::after {
   width: 100%;
 }
 
@@ -155,7 +157,7 @@
   .nav { padding: 1rem 1.5rem; }
   .nav--scrolled { padding: 0.75rem 1.5rem; }
   .nav__links { gap: 1.25rem; }
-  .nav__links a { font-size: 0.6rem; letter-spacing: 0.15em; }
+  .nav__links a { font-size: 0.66rem; letter-spacing: 0.1em; }
 
   /* On mobile, dropdown becomes a simple expansion */
   .nav__dropdown-inner {
@@ -164,4 +166,8 @@
   .nav__dropdown-label {
     font-size: 0.85rem;
   }
+}
+@media (max-width: 380px) {
+  .nav__links { gap: 0.75rem; }
+  .nav { padding-inline: 1rem; }
 }

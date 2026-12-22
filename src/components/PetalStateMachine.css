@@ -4,15 +4,9 @@
 
 .psm {
   margin: 0 auto;
-  padding: 4rem 0;
-  border-top: 1px solid var(--char);
+  padding-bottom: 4rem;
 }
 
-/* Straight after the project info box (Sakura): that box already draws the rule. */
-.project-info + .psm {
-  border-top: 0;
-  padding-top: 0.5rem;
-}
 .psm__header {
   text-align: center;
   margin-bottom: 2.5rem;
@@ -34,7 +28,7 @@
 /* Video */
 .psm__video-wrap {
   max-width: 1000px;
-  margin: 0 auto 4rem;
+  margin: 0 auto 2rem;
 }
 
 .psm__caption {
@@ -139,7 +133,7 @@
 /* Behavior cards */
 .psm__cards {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
   gap: 1.5rem;
   max-width: 1100px;
   margin: 0 auto 4rem;

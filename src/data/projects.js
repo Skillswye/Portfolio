@@ -117,8 +117,9 @@ export const featuredProjects = [
     title: 'Runic Vanguard',
     workCard: {
       order: 1,
-      role: 'Systems design / Gameplay programming',
+      preview: '/previews/runic-vanguard.mp4',
       useTrailerPoster: true,
+      role: 'Systems design / Gameplay programming',
       description: 'I built a 3×3 rune grid for nine spells and a boss that changes its attacks every quarter of its health.',
     },
     subtitle: 'Asymmetric Co-op / Spell-Gesture System',
@@ -180,6 +181,8 @@ export const featuredProjects = [
     title: 'Sakura',
     workCard: {
       order: 3,
+      preview: '/previews/sakura.mp4',
+      cover: '/previews/sakura.jpg',
       role: 'Niagara / Real-time VFX',
     },
     subtitle: 'Niagara project',
@@ -367,8 +370,9 @@ export const featuredProjects = [
     title: 'USim',
     workCard: {
       order: 2,
+      preview: '/previews/usim.mp4',
+      cover: '/previews/usim.jpg',
       role: 'Simulation design / C++',
-      useTrailerPoster: true,
       description: 'Explore a galaxy simulation and try the planet generator directly in your browser.',
     },
     subtitle: 'Galaxy Civilization Sandbox / Stone Age to Stargates',
@@ -701,6 +705,8 @@ export const featuredProjects = [
     title: 'Rewind',
     workCard: {
       order: 4,
+      preview: '/previews/rewind.mp4',
+      cover: '/previews/rewind.jpg',
       role: 'Spell design / Real-time VFX',
     },
     subtitle: 'Time-Rewind Spell VFX / Unreal Engine 5',

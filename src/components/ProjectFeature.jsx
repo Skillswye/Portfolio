@@ -50,17 +50,22 @@ export default function ProjectFeature({ project, index }) {
       <header className="project__header reveal">
         <div className="project__title-wrap">
           {project.subtitle && <span className="eyebrow">{project.subtitle}</span>}
-          <h2 className="project__title display">{project.title}</h2>
+          <h1 className="project__title display">{project.title}</h1>
           <p className="project__tagline">{project.tagline}</p>
         </div>
       </header>
 
-      {/* Facts box — directly under the title, replaces the old meta strip */}
-      <ProjectInfo info={project.info} />
+      <nav className="project__jump mono" aria-label="Project sections">
+        <a href="#showcase">{project.trailerLabel || (project.trailer ? 'Trailer' : 'Showcase')}</a>
+        <a href="#overview">Overview</a>
+        {project.showBossLoop && <a href="#boss-loop">Boss loop</a>}
+        {project.petalStateMachine && <a href="#petal-states">Petal states</a>}
+        {project.chapters?.some(ch => ch.id === 'usim-star') && <a href="#planet-editor">Planet editor</a>}
+        {project.chapters?.some(ch => ch.id === 'rewind-clock') && <a href="#rewind-clock">Clock VFX</a>}
+      </nav>
 
-      {/* Main video right after the box */}
       {project.trailer && (
-        <div className="project__trailer reveal">
+        <div id="showcase" className="project__trailer reveal">
           <VideoPlayer
             video={project.trailer}
             title={`${project.title} ${(project.trailerLabel || 'Trailer').toLowerCase()}`}
@@ -71,12 +76,17 @@ export default function ProjectFeature({ project, index }) {
         </div>
       )}
 
+      {project.petalStateMachine ? (
+        <PetalStateMachine figure={project.petalStateMachine}>
+          <ProjectInfo info={project.info} />
+        </PetalStateMachine>
+      ) : <ProjectInfo info={project.info} />}
+
       {project.trailer && poster}
       {project.trailer && logline}
 
       {project.chapters && <ProjectChapters chapters={project.chapters} />}
 
-      {project.petalStateMachine && <PetalStateMachine figure={project.petalStateMachine} />}
       {!project.trailer && poster}
       {!project.trailer && logline}
       {/* Chapters that follow a custom figure; numbering picks up after it. */}

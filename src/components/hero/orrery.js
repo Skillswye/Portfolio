@@ -640,10 +640,10 @@ export function createOrrery(canvas) {
     const R = 11 * unit
     sunRotation += 0.004 * (1 + solarBoost * 4) * dt
 
-    const glowR = 110 * unit * boost * (1 + Math.sin(time * 0.02) * 0.05)
+    const glowR = 118 * unit * boost * (1 + Math.sin(time * 0.02) * 0.05)
     const glow = ctx.createRadialGradient(cx, cy, R * 0.5, cx, cy, glowR)
-    glow.addColorStop(0, rgba(C.emberBright, 0.3 * k))
-    glow.addColorStop(0.35, rgba(C.ember, 0.09 * k))
+    glow.addColorStop(0, rgba(C.emberBright, 0.36 * k))
+    glow.addColorStop(0.35, rgba(C.ember, 0.11 * k))
     glow.addColorStop(1, rgba(C.ember, 0))
     ctx.beginPath()
     ctx.arc(cx, cy, glowR, 0, TAU)

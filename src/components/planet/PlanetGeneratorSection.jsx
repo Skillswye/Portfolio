@@ -8,7 +8,7 @@ const PlanetGenerator = lazy(() => import('./PlanetGenerator.jsx'))
 /** `fig` is the figure number on the page (ProjectChapters numbers it in order). */
 export default function PlanetGeneratorSection({ fig = '01' }) {
   return (
-    <section className="pg-section">
+    <section id="planet-editor" className="pg-section">
       {/* .reveal lives here, not inside the lazy chunk: ProjectDetail's
           IntersectionObserver only sees elements present on first mount. */}
       <header className="pg-section__header reveal">

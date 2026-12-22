@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { featuredProjects } from '../data/projects.js'
 import ResponsiveImage from './ResponsiveImage.jsx'
@@ -11,7 +11,8 @@ const projects = [...featuredProjects].sort((a, b) =>
 const formatIndex = n => String(n).padStart(2, '0')
 
 export default function WorkIndex() {
-  useDocumentTitle('Work — Ziye Zhao')
+  const [preview, setPreview] = useState(null)
+  useDocumentTitle('Works — Ziye Zhao')
   // Scroll reveal
   useEffect(() => {
     const observer = new IntersectionObserver(
@@ -36,7 +37,7 @@ export default function WorkIndex() {
       <header className="work__header">
         <span className="eyebrow">01 — {formatIndex(projects.length)} / Unreal Engine 5</span>
         <h1 className="work__title display">
-          Selected Work
+          Works
         </h1>
         <p className="work__intro">
           Systems design, gameplay programming and real-time VFX.
@@ -46,11 +47,17 @@ export default function WorkIndex() {
       <div className="work__grid">
         {projects.map((project, i) => {
           const card = project.workCard
-          const cover = card?.useTrailerPoster ? project.trailer : null
+          const cover = card?.cover ? { poster: card.cover, width: 1280, height: 720 } : card?.useTrailerPoster ? project.trailer : null
           return (
             <Link
               to={`/work/${project.id}`}
               key={project.id}
+              onPointerEnter={event => {
+                if (event.pointerType === 'mouse' && card?.preview &&
+                    window.matchMedia('(hover: hover) and (min-width: 741px) and (prefers-reduced-motion: no-preference)').matches &&
+                    !navigator.connection?.saveData) setPreview(project.id)
+              }}
+              onPointerLeave={() => setPreview(null)}
               className={`work__card reveal ${project.inDevelopment ? 'work__card--dev' : ''}`}
               style={{ transitionDelay: `${i * 80}ms` }}
             >
@@ -74,6 +81,14 @@ export default function WorkIndex() {
                       ))}
                     </div>
                   </div>
+                )}
+                {preview === project.id && (
+                  <video className="work__preview" aria-hidden="true" muted playsInline autoPlay
+                    src={card.preview}
+                    onPlaying={event => event.currentTarget.classList.add('is-playing')}
+                    onEnded={() => setPreview(null)}
+                    onError={() => setPreview(null)}
+                  />
                 )}
                 {project.inDevelopment && (
                   <div className="work__card-badge">

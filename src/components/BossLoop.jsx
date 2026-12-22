@@ -63,7 +63,7 @@ export default function BossLoop({ video }) {
   }
 
   return (
-    <section className="boss reveal">
+    <section id="boss-loop" className="boss reveal">
       <header className="boss__header">
         <span className="eyebrow">Fig. 02 / Boss Encounter Loop</span>
         <h3 className="boss__title display">

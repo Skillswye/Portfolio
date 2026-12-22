@@ -10,7 +10,7 @@ import './ProjectInfo.css'
 export default function ProjectInfo({ info }) {
   if (!info) return null
   return (
-    <section className="project-info reveal" aria-label="Project facts">
+    <section id="overview" className="project-info reveal" aria-label="Project facts">
       <dl className="project-info__fields">
         {info.fields.map((f) => (
           <div className="project-info__field" key={f.label}>
